@@ -1,6 +1,6 @@
 // Builds the GitHub Pages artifact: pages-dist/{index.html (shell + landing), app/** (Expo web export), privacy/, terms/, 404.html, qr.*}.
 import { execFileSync, execSync } from 'node:child_process';
-import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 
 const pagesBase = (process.env.PAGES_BASE ?? '').replace(/\/$/, '');
 const appBase = `${pagesBase}/app`;
@@ -21,7 +21,13 @@ const run = (cmd, args, env = {}) => {
 rmSync('dist', { recursive: true, force: true });
 rmSync('pages-dist', { recursive: true, force: true });
 
-run('npx', ['expo', 'export', '-p', 'web'], { EXPO_BASE_URL: appBase, EXPO_PUBLIC_BASE_URL: appBase });
+try {
+  run('npx', ['expo', 'export', '-p', 'web'], { EXPO_BASE_URL: appBase, EXPO_PUBLIC_BASE_URL: appBase });
+} catch (e) {
+  // On Windows the export sometimes crashes with an access violation while shutting down, after it has written
+  // everything; metadata.json is its last file, so that crash is harmless only when it exists.
+  if (!(process.platform === 'win32' && e.status === 3221225477 && existsSync('dist/metadata.json'))) throw e;
+}
 
 // Prefix the template's root-relative URLs with the app base and register the service worker (production only).
 const sw = `<script>
