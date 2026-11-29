@@ -3,8 +3,9 @@
 project_id = "wealthline"
 
 [auth]
-site_url = "https://wealthline.arctim.no/app/"
+site_url = "https://app.wealthline.arctim.no/app/"
 additional_redirect_urls = [
+  "https://app.wealthline.arctim.no/**",
   "https://wealthline.arctim.no/**",
   # Old address, kept while links in already-sent emails still point there.
   "https://haseebahmad1521-alt.github.io/wealthline/**",

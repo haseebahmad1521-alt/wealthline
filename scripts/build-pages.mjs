@@ -4,7 +4,7 @@ import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 
 const pagesBase = (process.env.PAGES_BASE ?? '').replace(/\/$/, '');
 const appBase = `${pagesBase}/app`;
-const pagesUrl = process.env.PAGES_URL ?? 'https://wealthline.arctim.no/';
+const pagesUrl = process.env.PAGES_URL ?? 'https://app.wealthline.arctim.no/';
 // The QR opens the app itself, not this preview page.
 const appUrl = `${pagesUrl.replace(/\/$/, '')}/app/`;
 const repo = process.env.GITHUB_REPOSITORY ?? 'haseebahmad1521-alt/wealthline';
