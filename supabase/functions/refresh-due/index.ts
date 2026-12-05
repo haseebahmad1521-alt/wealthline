@@ -1,10 +1,12 @@
 // Scheduled refresh (pg_cron every 10 minutes, holding CRON_SECRET): takes the few person/kind pairs whose
-// next_auto_at has passed (set per run with a random ±30 min offset) and refreshes them one at a time.
+// next_auto_at has passed (set per run with a random ±30 min offset) and refreshes them in a few parallel lanes.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { kindsFor, marketTick, PERSON_COLUMNS, run, type Kind } from '../_shared/refresh.ts';
 import { cors, json } from '../_shared/util.ts';
 
-const BATCH = 6;
+// 300 people need ≈41 runs an hour; 12 per 10-minute tick (72/h) keeps up with room for catch-up.
+const BATCH = 12;
+const LANES = 3; // each lane runs its share one at a time, so a tick takes about as long as the old 6-in-a-row
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
@@ -45,6 +47,7 @@ Deno.serve(async (req) => {
   }
   // A failed tick is recorded in source_health by marketTick; it never blocks the per-person refreshes.
   const market = await marketTick(db).catch(() => null);
-  EdgeRuntime.waitUntil((async () => { for (const w of work) await run(db, w.p, w.kind); })());
+  const lane = async (i: number) => { for (let j = i; j < work.length; j += LANES) await run(db, work[j].p, work[j].kind); };
+  EdgeRuntime.waitUntil(Promise.all(Array.from({ length: LANES }, (_, i) => lane(i))));
   return json({ seeded: fresh.length, started: work.length, market });
 });

@@ -60,7 +60,8 @@ async function finance(db: SupabaseClient, p: Person) {
     if (!(l.finalWorth > 0) || !l.date || !(Number(l.year) > 1900)) continue;
     rows.push({ as_of: new Date(l.date).toISOString(), usd: l.finalWorth * 1e6, label: `${/^Forbes/.test(l.name ?? '') ? l.name : `Forbes ${l.name ?? l.listUri}`} ${l.year ?? ''}`.trim() });
   }
-  if (!rows.length) throw new Error('Forbes has no value for this person.');
+  // Only a real-time value (no dated list yet): nothing older to add; marketTick keeps today's value.
+  if (!rows.length) return;
   rows.sort((a, b) => b.as_of.localeCompare(a.as_of));
   for (const r of rows) {
     const { error } = await db.from('net_worth_values').upsert(
@@ -277,7 +278,15 @@ async function social(db: SupabaseClient, p: Person) {
     const { data } = await db.from('social_posts').select('fetched_at').eq('person_id', p.id).eq('platform', 'x').maybeSingle();
     if (data && Date.now() - Date.parse(data.fetched_at) < X_FREE_EVERY_MS) return;
   }
-  const posts = (await socialFetcher(p)?.() ?? []).filter((x) => x.text)
+  let fetched: Post[];
+  try {
+    fetched = (await socialFetcher(p)?.()) ?? [];
+  } catch (e) {
+    // X's free endpoint rate-limits in bursts: keep the last post and try again on the next scheduled run.
+    if (s.platform === 'x' && !Deno.env.get('X_BEARER_TOKEN') && /answered 429/.test(String(e))) return;
+    throw e;
+  }
+  const posts = fetched.filter((x) => x.text)
     .sort((a, b) => Date.parse(b.posted_at ?? '0') - Date.parse(a.posted_at ?? '0'));
   if (!posts.length) return;
   const fetched_at = new Date().toISOString();
