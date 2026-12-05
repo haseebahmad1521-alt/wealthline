@@ -320,6 +320,7 @@ The Projects tab becomes a camera pose on a rocket climbing away from Earth. The
 
 ## Decisions (owner)
 
+- **Release (owner, Dec 5, 2026):** chat launches **invite-only**: a plan comes only from an admin grant or an invite (`plan_invites`); anyone else sees "Chat is invite-only for now." In-app subscriptions (Pro $4.99, Premium $14.99 via App Store / Play) come in an update. **xAI monthly ceiling raised to $40** (`XAI_MONTHLY_USD` secret; background jobs keep 70% of it). November spent $13.99; December was on pace for ≈$35.
 - **Target is iOS (owner, Nov 2, 2026):** iPhone, and iPad (landscape at worst). Desktop browser layouts no longer need design attention; the web build stays as the preview and the base for the native app.
 - Web-hosted React Native (Expo SDK 58) app for now; native iOS/Android builds later from the same code. No Expo Go.
 - Supabase backend (new project). The original records were exported once from the previous Bilt backend (10 people, 20 dated estimates, 11 holdings, 10 licensed portraits); that export is complete and its script was removed on Nov 1, 2026 (in git history before that date).

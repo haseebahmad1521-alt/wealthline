@@ -41,7 +41,7 @@ export type ChatMessage = {
   pending?: boolean;
 };
 
-/** Who may chat: signed out, signed in on an unverified device, or ready. */
+/** Who may chat: signed out, signed in on an unverified device, signed in without a plan, or ready. */
 export function useChatAccess() {
   const { session, loading } = useAuth();
   const userId = session?.user.id;
@@ -56,16 +56,25 @@ export function useChatAccess() {
       return r.data === true;
     },
   });
+  const plan = usePlanQuery();
   if (loading || (userId && verified.isPending)) return 'loading' as const;
   if (!userId) return 'signed-out' as const;
-  return verified.data ? ('ready' as const) : ('unverified' as const);
+  if (!verified.data) return 'unverified' as const;
+  if (plan.isPending) return 'loading' as const;
+  // Invite-only until in-app purchase exists (owner, Dec 5, 2026): plans are granted by an admin or an invite.
+  return plan.data ? ('ready' as const) : ('invite-only' as const);
 }
 
 /** The member's plan (`pro` | `premium`), or null for Free / signed out / unverified device. */
 export function usePlan() {
+  const q = usePlanQuery();
+  return localChat ? ('premium' as const) : (q.data ?? null);
+}
+
+function usePlanQuery() {
   const { session } = useAuth();
   const userId = session?.user.id;
-  const q = useQuery({
+  return useQuery({
     queryKey: ['plan', userId],
     enabled: !!userId && !localChat,
     staleTime: 5 * 60_000,
@@ -76,7 +85,6 @@ export function usePlan() {
       return r.data.expires_at && Date.parse(r.data.expires_at) < Date.now() ? null : (r.data.plan as 'pro' | 'premium');
     },
   });
-  return localChat ? ('premium' as const) : (q.data ?? null);
 }
 
 const asked = new Set<string>();

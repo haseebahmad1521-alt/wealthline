@@ -188,7 +188,7 @@ function ChatSheet({
           ) : ready ? (
             <Thread person={person} opener={opener} input={input} />
           ) : (
-            <Gate person={person} unverified={access === 'unverified'} onGo={() => (close(), router.push('/account'))} />
+            <Gate person={person} access={access} onGo={() => (close(), router.push('/account'))} />
           )}
         </Animated.View>
       </Animated.View>
@@ -222,18 +222,26 @@ function Header({ person, onClose }: { person: Person; onClose: () => void }) {
   );
 }
 
-function Gate({ person, unverified, onGo }: { person: Person; unverified: boolean; onGo: () => void }) {
+function Gate({ person, access, onGo }: { person: Person; access: ReturnType<typeof useChatAccess>; onGo: () => void }) {
+  const unverified = access === 'unverified';
+  const invite = access === 'invite-only';
   return (
     <View style={styles.centre}>
-      <Text style={[type.headline, styles.centreText]}>{unverified ? 'Verify this device to chat.' : `Sign in to message ${first(person)}.`}</Text>
-      <Text style={[type.body, styles.centreText, { color: color.textSecondary }]}>
-        {unverified
-          ? 'Chats are private to your account, so they open only on a device you’ve confirmed with an emailed code.'
-          : 'Chats are private to your account. Up to 20 messages a day.'}
+      <Text style={[type.headline, styles.centreText]}>
+        {invite ? 'Chat is invite-only for now.' : unverified ? 'Verify this device to chat.' : `Sign in to message ${first(person)}.`}
       </Text>
-      <View>
-        <Button label={unverified ? 'Verify device' : 'Sign in'} onPress={onGo} />
-      </View>
+      <Text style={[type.body, styles.centreText, { color: color.textSecondary }]}>
+        {invite
+          ? 'Members with an invite can chat today. Plans open to everyone soon.'
+          : unverified
+            ? 'Chats are private to your account, so they open only on a device you’ve confirmed with an emailed code.'
+            : 'Chats are private to your account and open by invite for now.'}
+      </Text>
+      {!invite && (
+        <View>
+          <Button label={unverified ? 'Verify device' : 'Sign in'} onPress={onGo} />
+        </View>
+      )}
     </View>
   );
 }

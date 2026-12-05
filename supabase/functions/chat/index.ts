@@ -63,7 +63,7 @@ Deno.serve(async (req) => {
   ]);
   if (planRow.error || modRow.error) return json({ error: (planRow.error ?? modRow.error)!.message }, 500);
   const plan = planRow.data as Plan | null;
-  if (!plan || !(plan in PLANS)) return json({ error: 'Chat comes with Pro and Premium.', upsell: true }, 402);
+  if (!plan || !(plan in PLANS)) return json({ error: 'Chat is invite-only for now.', upsell: true }, 402);
   const m = modRow.data;
   if (m?.on_hold) return json({ error: 'Your account is on hold until a person reviews it.', on_hold: true }, 403);
   if (m?.paused_until && Date.parse(m.paused_until) > Date.now())
