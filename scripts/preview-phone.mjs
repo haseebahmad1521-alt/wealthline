@@ -1,5 +1,5 @@
-// Local phone preview: the iPhone-frame shell (preview/index.html) around the live Expo web dev server, plus a
-// WEB PREVIEW QR for phones on the same Wi-Fi (not Expo's native dev QR, which `expo start` prints for Expo Go).
+// Local phone preview: the iPhone-frame shell (preview/index.html) around the live web dev server (Vite), plus a
+// WEB PREVIEW QR for phones on the same Wi-Fi.
 // Usage: npm run preview:phone [-- --port 8090 --expo-port 8081]
 import { execFileSync, spawn } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -58,17 +58,16 @@ if (await isOpen(ip, expoPort)) {
   console.error(`Port ${expoPort} is in use but not reachable at ${ip}. Stop that server or pass --expo-port.`);
   process.exit(1);
 } else {
-  expo = spawn('npx', ['expo', 'start', '--web', '--host', 'lan', '--port', String(expoPort)], {
+  expo = spawn('npx', ['vite', '--host', '--strictPort', '--port', String(expoPort)], {
     stdio: ['ignore', 'inherit', 'inherit'],
     // Own process group so the whole npx → expo tree is stopped with us. Windows has no process groups (a detached
     // child opens its own console) and runs npx as npx.cmd, which needs a shell.
     detached: !win,
     shell: win,
-    env: { ...process.env, REACT_NATIVE_PACKAGER_HOSTNAME: ip },
   });
   expo.on('exit', (code) => {
     expo = undefined;
-    console.error(`Expo exited (${code ?? 'signal'}).`);
+    console.error(`The dev server exited (${code ?? 'signal'}).`);
     process.exit(code ?? 1);
   });
 }
@@ -132,6 +131,6 @@ Phone preview  http://localhost:${shellPort}   (iPhone frame around the live dev
 App on LAN     ${appUrl}
 WEB PREVIEW QR ${qrBase}.svg encodes ${appUrl}
   The QR only works on a phone on the same Wi-Fi as this Mac; localhost is never reachable from a phone.
-  It opens the web app in the phone's browser. Expo's own terminal QR is for Expo Go / a dev client.
+  It opens the web app in the phone's browser.
 `);
   });

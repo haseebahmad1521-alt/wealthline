@@ -1,5 +1,5 @@
-import { registerRootComponent } from 'expo';
+import { AppRegistry } from 'react-native';
 
 import App from './src/app/_layout';
 
-registerRootComponent(App);
+AppRegistry.registerComponent('main', () => App);

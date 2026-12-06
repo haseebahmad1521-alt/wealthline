@@ -1,5 +1,5 @@
-// Run by scripts/build-pages.mjs after `expo export` (cwd = repo root). Never edit dist/sw.js by hand.
-const base = (process.env.EXPO_BASE_URL ?? '').replace(/\/$/, '');
+// Run by scripts/build-pages.mjs after `vite build` (cwd = repo root). Never edit dist/sw.js by hand.
+const base = (process.env.APP_BASE ?? '').replace(/\/$/, '');
 
 module.exports = {
   globDirectory: 'dist',

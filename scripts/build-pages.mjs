@@ -1,6 +1,6 @@
-// Builds the GitHub Pages artifact: pages-dist/{index.html (shell + landing), app/** (Expo web export), privacy/, terms/, 404.html, qr.*}.
+// Builds the GitHub Pages artifact: pages-dist/{index.html (shell + landing), app/** (Vite web build), privacy/, terms/, 404.html, qr.*}.
 import { execFileSync, execSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 
 const pagesBase = (process.env.PAGES_BASE ?? '').replace(/\/$/, '');
 const appBase = `${pagesBase}/app`;
@@ -21,15 +21,9 @@ const run = (cmd, args, env = {}) => {
 rmSync('dist', { recursive: true, force: true });
 rmSync('pages-dist', { recursive: true, force: true });
 
-try {
-  run('npx', ['expo', 'export', '-p', 'web'], { EXPO_BASE_URL: appBase, EXPO_PUBLIC_BASE_URL: appBase });
-} catch (e) {
-  // On Windows the export sometimes crashes with an access violation while shutting down, after it has written
-  // everything; metadata.json is its last file, so that crash is harmless only when it exists.
-  if (!(process.platform === 'win32' && e.status === 3221225477 && existsSync('dist/metadata.json'))) throw e;
-}
+run('npx', ['vite', 'build'], { EXPO_PUBLIC_BASE_URL: appBase });
 
-// Prefix the template's root-relative URLs with the app base and register the service worker (production only).
+// Register the service worker (production only); Vite already prefixed the template's URLs with the app base.
 const sw = `<script>
       if ('serviceWorker' in navigator) {
         // A new deploy's worker takes over (skipWaiting/clientsClaim); reload once so nobody keeps the old build.
@@ -43,14 +37,11 @@ const sw = `<script>
       }
     </script>`;
 let html = readFileSync('dist/index.html', 'utf8');
-for (const p of ['/manifest.json', '/icons/wealthline.svg', '/icons/apple-touch-icon.png']) {
-  html = html.replace(`href="${p}"`, `href="${appBase}${p}"`);
-}
 html = html.replace('<!--SW-->', sw);
 if (!html.includes(`${appBase}/manifest.json`) || !html.includes('serviceWorker')) throw new Error('index.html template rewrite failed');
 writeFileSync('dist/index.html', html);
 
-run('npx', ['workbox', 'generateSW', 'workbox-config.cjs'], { EXPO_BASE_URL: appBase });
+run('npx', ['workbox', 'generateSW', 'workbox-config.cjs'], { APP_BASE: appBase });
 
 mkdirSync('pages-dist');
 cpSync('dist', 'pages-dist/app', { recursive: true, filter: (s) => !s.endsWith('.DS_Store') });

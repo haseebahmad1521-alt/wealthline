@@ -1,16 +1,7 @@
 // Uniwind + HeroUI Native styles (Wealthline theme tokens live in this file).
 import '../global.css';
-// Per-weight imports: the package root would bundle all 18 Inter files (~6 MB).
-import { Inter_400Regular } from '@expo-google-fonts/inter/400Regular';
-import { Inter_500Medium } from '@expo-google-fonts/inter/500Medium';
-import { Inter_600SemiBold } from '@expo-google-fonts/inter/600SemiBold';
-import { Inter_700Bold } from '@expo-google-fonts/inter/700Bold';
-import { MaterialSymbols_400Regular } from '@expo-google-fonts/material-symbols/400Regular';
-import { useFonts } from 'expo-font';
 import { DarkTheme, NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import * as SplashScreen from 'expo-splash-screen';
-import { useEffect } from 'react';
 import { HeroUINativeProvider } from 'heroui-native';
 import { Platform, Pressable, StatusBar, Text, View, useWindowDimensions } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -31,6 +22,7 @@ import { ChatEngineStatus } from '@/components/chat-engine';
 import { CurrencyProvider } from '@/lib/currency';
 import { lastTab } from '@/lib/last-tab';
 import { DataProvider } from '@/lib/data';
+import { useAppFonts } from '@/lib/fonts';
 import { linking, navigationRef, router, syncLocation } from '@/lib/nav';
 import { useWarmup } from '@/lib/warmup';
 // Web: capture the browser's install prompt at start-up, before the Account screen exists.
@@ -38,8 +30,6 @@ import '@/lib/install';
 // Web: lift an activation session out of the URL fragment before anything else reads the address.
 import '@/lib/activation';
 import { color, desktopBreakpoint, font, scrim } from '@/theme';
-
-void SplashScreen.preventAutoHideAsync();
 
 const Stack = createNativeStackNavigator();
 
@@ -53,12 +43,7 @@ export default function RootLayout() {
   // Desktop web: Stack screens above the tabs keep the site's top navigation instead of a back header.
   const desktopWeb = Platform.OS === 'web' && useWindowDimensions().width >= desktopBreakpoint;
   const topNav = desktopWeb ? { header: () => <TopNav /> } : null;
-  const [loaded, error] = useFonts({ Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold, MaterialSymbols_400Regular });
-  useEffect(() => {
-    if (loaded || error) void SplashScreen.hideAsync();
-  }, [loaded, error]);
-  // A font failure falls back to the system face rather than blocking the app.
-  if (!loaded && !error) return null;
+  if (!useAppFonts()) return null;
 
   return (
     <SafeAreaProvider>

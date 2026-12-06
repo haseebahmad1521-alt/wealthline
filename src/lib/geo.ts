@@ -3,8 +3,9 @@ import { geoCentroid } from 'd3-geo';
 import type { Feature, FeatureCollection, Geometry } from 'geojson';
 import { feature } from 'topojson-client';
 import type { GeometryCollection, Topology } from 'topojson-specification';
+import countries from 'world-atlas/countries-110m.json';
 
-const topology = require('world-atlas/countries-110m.json') as Topology;
+const topology = countries as unknown as Topology;
 export const land = feature(topology, topology.objects.countries as GeometryCollection) as FeatureCollection<Geometry, { name: string }>;
 
 export type LatLng = { lat: number; lng: number };

@@ -18,6 +18,8 @@ import { Icon, icons, minTouch, type IconName } from '@/components/ui';
 import { useKeyboardInset } from '@/lib/keyboard';
 import { useChromeHidden } from '@/lib/scene';
 import type { SearchContext } from '@/lib/search';
+
+const logo = `${import.meta.env.BASE_URL}icons/wealthline.svg`;
 import { useAuth } from '@/lib/data';
 import { rememberTab } from '@/lib/last-tab';
 import { Link, useLocation, usePathname } from '@/lib/nav';
@@ -45,7 +47,7 @@ export function TopNav() {
     <View style={styles.top}>
       <View accessibilityRole="tablist" style={styles.topInner}>
         <View style={styles.brand}>
-          <Image source={require('../../public/icons/wealthline.svg')} style={styles.logo} accessibilityIgnoresInvertColors />
+          <Image source={{ uri: logo }} style={styles.logo} accessibilityIgnoresInvertColors />
           <Text style={styles.brandText}>Wealthline</Text>
         </View>
         {tabs.map((t) => {
