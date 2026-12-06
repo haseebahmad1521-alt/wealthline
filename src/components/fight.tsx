@@ -327,9 +327,9 @@ function Arena({ a, b, card, steps, hp }: { a: SimPerson; b: SimPerson; card: Fi
     const out = final && card.knockout && loser === s;
     return (
       <View style={styles.hudSide}>
-        <View style={[styles.hudTrack, { transform: [{ skewX: s === 'a' ? '-14deg' : '14deg' }] }]}>
-          <Animated.View style={[styles.hudFill, { backgroundColor: color.loss, transformOrigin: origin, transform: [{ scaleX: s === 'a' ? v.lagA : v.lagB }] }]} />
-          <Animated.View style={[styles.hudFill, { backgroundColor: STAR, transformOrigin: origin, transform: [{ scaleX: side(s).hp }] }]} />
+        <View style={styles.hudTrack}>
+          <Animated.View style={[styles.hudFill, { backgroundColor: color.loss, opacity: 0.55, transformOrigin: origin, transform: [{ scaleX: s === 'a' ? v.lagA : v.lagB }] }]} />
+          <Animated.View style={[styles.hudFill, { backgroundColor: RING[s], transformOrigin: origin, transform: [{ scaleX: side(s).hp }] }]} />
         </View>
         <View style={[styles.hudRow, s === 'b' && { flexDirection: 'row-reverse' }]}>
           <Text style={styles.hudName} numberOfLines={1}>{person.name}</Text>
@@ -595,11 +595,11 @@ const styles = StyleSheet.create({
   say: { ...type.body, ...lift, color: color.text, textAlign: 'center' },
   hud: { flexDirection: 'row', alignItems: 'flex-start', gap: space.sm },
   hudSide: { flex: 1, minWidth: 0, gap: 4 },
-  hudTrack: { height: 18, borderRadius: 3, borderWidth: 2, borderColor: color.text, backgroundColor: 'rgba(0,0,0,0.55)', overflow: 'hidden' },
+  hudTrack: { height: 8, borderRadius: 4, borderWidth: 1, borderColor: color.hairline, backgroundColor: color.fill, overflow: 'hidden' },
   hudFill: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 },
   hudRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: space.sm, paddingHorizontal: 2 },
   hudName: { ...type.headline, ...lift, color: color.text, flexShrink: 1 },
-  hudVs: { ...type.headline, ...lift, color: STAR, lineHeight: 18 },
+  hudVs: { ...type.caption, ...lift, color: color.textSecondary, fontWeight: '600', letterSpacing: 1, lineHeight: 10 },
   hpHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.sm },
   hpName: { ...type.caption, ...lift, color: color.text, fontFamily: font.semibold, flexShrink: 1 },
   hpNum: { ...type.caption, ...lift, ...type.number, color: color.text },

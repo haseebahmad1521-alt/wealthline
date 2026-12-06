@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Versus health bars are now slim and rounded, in each fighter's colour.
 - App Store screenshots for iPhone and iPad, and the store description now mentions free AI chat.
 - Public "What if" questions can be reported or hidden; three reports take one down for everyone.
 - You can delete your account yourself from the Account screen.
