@@ -92,7 +92,7 @@ function Arena({ a, b, card, steps, hp }: { a: SimPerson; b: SimPerson; card: Fi
   const value = useValue();
   const AW = Math.min(W - 2 * space.md, 720);
   const AH = Math.max(360, Math.min(480, H * 0.62));
-  const P = AW < 420 ? 76 : AW < 600 ? 104 : 132;
+  const P = AW < 420 ? 68 : AW < 600 ? 104 : 132;
   const CW = Math.max(P + 40, 130);
   const spread = Math.min(AW * 0.27, 220);
   const touch = P / 2 + 6;
@@ -106,7 +106,7 @@ function Arena({ a, b, card, steps, hp }: { a: SimPerson; b: SimPerson; card: Fi
   const [shown, setShown] = useState(0); // the last step whose hit has landed
   const [v] = useState(() => {
     const n = (x: number) => new Animated.Value(x);
-    return { xA: n(0), xB: n(0), sA: n(1), sB: n(1), rA: n(0), rB: n(0), yA: n(0), yB: n(0), fA: n(1), fB: n(1), hpA: n(1), hpB: n(1), auraA: n(0), auraB: n(0), burst: n(0), ring2: n(0), flash: n(0), shake: n(0), beam: n(0), pop: n(0), stars: n(0), hover: n(0), orbit: n(0), enter: n(0) };
+    return { xA: n(0), xB: n(0), sA: n(1), sB: n(1), rA: n(0), rB: n(0), yA: n(0), yB: n(0), fA: n(1), fB: n(1), hpA: n(1), hpB: n(1), lagA: n(1), lagB: n(1), auraA: n(0), auraB: n(0), burst: n(0), ring2: n(0), flash: n(0), shake: n(0), beam: n(0), pop: n(0), stars: n(0), hover: n(0), orbit: n(0), enter: n(0) };
   });
   const side = (s: FightSide) => (s === 'a' ? { x: v.xA, s: v.sA, r: v.rA, y: v.yA, f: v.fA, hp: v.hpA, aura: v.auraA, dir: -1 } : { x: v.xB, s: v.sB, r: v.rB, y: v.yB, f: v.fB, hp: v.hpB, aura: v.auraB, dir: 1 });
   const t = (val: Animated.Value, toValue: number, duration: number, easing = Easing.out(Easing.cubic)) => Animated.timing(val, { toValue, duration, easing, useNativeDriver: native });
@@ -143,7 +143,9 @@ function Arena({ a, b, card, steps, hp }: { a: SimPerson; b: SimPerson; card: Fi
       Animated.sequence([t(f.r, f.dir * 0.22 * power, 110), t(f.r, -f.dir * 0.08, 170), t(f.r, 0, 220)]),
     ]);
   };
-  const health = (k: number) => Animated.parallel([t(v.hpA, hp[k].a / 100, 520), t(v.hpB, hp[k].b / 100, 520)]);
+  // The bar drops at once; the red damage behind it catches up a moment later, as in fighting games.
+  const health = (k: number) =>
+    Animated.parallel([t(v.hpA, hp[k].a / 100, 160), t(v.hpB, hp[k].b / 100, 160), Animated.sequence([Animated.delay(500), Animated.parallel([t(v.lagA, hp[k].a / 100, 500), t(v.lagB, hp[k].b / 100, 500)])])]);
   const home = (ms: number) => Animated.parallel([v.xA, v.xB, v.rA, v.rB].map((x) => t(x, 0, ms)).concat([t(v.sA, 1, ms), t(v.sB, 1, ms)]));
 
   /** One step as [build-up, impact and after]; the health numbers change between the two. */
@@ -190,13 +192,14 @@ function Arena({ a, b, card, steps, hp }: { a: SimPerson; b: SimPerson; card: Fi
         ]),
       ];
     }
-    // The finish: the loser drops back dazed, the winner grows.
+    // The finish: the loser drops back dazed, the winner grows; both step apart to leave room for Fight again.
     const out = loser ? side(loser) : null;
     const win = card.winner ? side(card.winner) : null;
     return [
       Animated.delay(150),
       Animated.parallel([
         t(v.pop, 1, 360, Easing.out(Easing.back(2))),
+        ...[side('a'), side('b')].map((f) => t(f.x, f.dir * spread * 0.25, 500)),
         ...(out ? [t(out.y, 34, 600, Easing.bounce), t(out.r, out.dir * 0.35, 600), t(out.f, 0.7, 600), t(v.stars, 1, 300)] : []),
         ...(win ? [t(win.s, 1.15, 500, Easing.out(Easing.back(2))), t(win.aura, 0.6, 500)] : []),
       ]),
@@ -214,7 +217,7 @@ function Arena({ a, b, card, steps, hp }: { a: SimPerson; b: SimPerson; card: Fi
   };
   const start = () => {
     token.current++;
-    for (const [key, x] of Object.entries(v)) if (!['hover', 'orbit', 'enter'].includes(key)) (x as Animated.Value).setValue(['sA', 'sB', 'fA', 'fB', 'hpA', 'hpB'].includes(key) ? 1 : 0);
+    for (const [key, x] of Object.entries(v)) if (!['hover', 'orbit', 'enter'].includes(key)) (x as Animated.Value).setValue(['sA', 'sB', 'fA', 'fB', 'hpA', 'hpB', 'lagA', 'lagB'].includes(key) ? 1 : 0);
     setShown(0);
     setK(0);
     setPhase('playing');
@@ -280,7 +283,6 @@ function Arena({ a, b, card, steps, hp }: { a: SimPerson; b: SimPerson; card: Fi
   const fighter = (s: FightSide, person: SimPerson) => {
     const f = side(s);
     const bob = v.hover.interpolate({ inputRange: [0, 1], outputRange: s === 'a' ? [0, -9] : [-9, 0] });
-    const hpNow = Math.round(hp[shown][s]);
     const out = final && card.knockout && loser === s;
     const won = phase === 'done' && card.winner === s;
     return (
@@ -288,7 +290,7 @@ function Arena({ a, b, card, steps, hp }: { a: SimPerson; b: SimPerson; card: Fi
         key={s}
         style={[
           styles.fighter,
-          { width: CW, left: AW / 2 + f.dir * spread - CW / 2, top: cy - (P + 6) / 2 - 46 },
+          { width: CW, left: AW / 2 + f.dir * spread - CW / 2, top: cy - (P + 6) / 2 },
           {
             opacity: Animated.multiply(v.enter, f.f),
             transform: [
@@ -299,15 +301,6 @@ function Arena({ a, b, card, steps, hp }: { a: SimPerson; b: SimPerson; card: Fi
             ],
           },
         ]}>
-        <View style={[styles.hpBox, { width: P + 16 }]}>
-          <View style={styles.hpHead}>
-            <Text style={styles.hpName} numberOfLines={1}>{lastName(person.name)}</Text>
-            <Text style={styles.hpNum}>{out ? 'Out' : hpNow}</Text>
-          </View>
-          <View style={styles.hpTrack}>
-            <Animated.View style={[styles.hpFill, { transform: [{ scaleX: f.hp }] }]} />
-          </View>
-        </View>
         <View>
           <Animated.View
             style={[
@@ -328,12 +321,35 @@ function Arena({ a, b, card, steps, hp }: { a: SimPerson; b: SimPerson; card: Fi
     );
   };
 
+  /** A health bar across the top, anchored at the centre so damage eats in from the outer edge. */
+  const bar = (s: FightSide, person: SimPerson) => {
+    const origin = s === 'a' ? 'right center' : 'left center';
+    const out = final && card.knockout && loser === s;
+    return (
+      <View style={styles.hudSide}>
+        <View style={[styles.hudTrack, { transform: [{ skewX: s === 'a' ? '-14deg' : '14deg' }] }]}>
+          <Animated.View style={[styles.hudFill, { backgroundColor: color.loss, transformOrigin: origin, transform: [{ scaleX: s === 'a' ? v.lagA : v.lagB }] }]} />
+          <Animated.View style={[styles.hudFill, { backgroundColor: STAR, transformOrigin: origin, transform: [{ scaleX: side(s).hp }] }]} />
+        </View>
+        <View style={[styles.hudRow, s === 'b' && { flexDirection: 'row-reverse' }]}>
+          <Text style={styles.hudName} numberOfLines={1}>{person.name}</Text>
+          <Text style={styles.hpNum}>{out ? 'Out' : Math.round(hp[shown][s])}</Text>
+        </View>
+      </View>
+    );
+  };
+
   const SP = 140; // impact box
   const sparks = Array.from({ length: 10 }, (_, i) => (i * Math.PI * 2) / 10 + (i % 2 ? 0.2 : 0));
   const power = isSuper ? 1.8 : step.kind === 'round' && !step.round.hit ? 0.55 : 1;
   const superBy = isSuper ? step.sup.by : 'a';
   return (
     <View style={{ width: AW, gap: space.md }}>
+      <View style={styles.hud} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        {bar('a', a)}
+        <Text style={styles.hudVs}>VS</Text>
+        {bar('b', b)}
+      </View>
       <Animated.View style={{ width: AW, height: AH, transform: [{ translateX: v.shake }] }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
         <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
           {/* The super beam, from the attacker to the defender. */}
@@ -379,10 +395,10 @@ function Arena({ a, b, card, steps, hp }: { a: SimPerson; b: SimPerson; card: Fi
             style={[styles.pop, { left: space.md, right: space.md, opacity: v.pop, transform: [{ scale: v.pop.interpolate({ inputRange: [0, 1], outputRange: [0.7, 1] }) }] }]}>
             {popup()}
           </Animated.View>
-          {phase === 'ready' && (
+          {phase !== 'playing' && (
             <View style={[styles.go, { top: cy - 26 }]}>
               <View>
-                <Button label="Fight" icon={icons.play} onPress={start} />
+                <Button label={phase === 'done' ? 'Fight again' : 'Fight'} icon={phase === 'done' ? icons.replay : icons.play} onPress={start} />
               </View>
             </View>
           )}
@@ -399,9 +415,6 @@ function Arena({ a, b, card, steps, hp }: { a: SimPerson; b: SimPerson; card: Fi
       {phase === 'done' && (
         <>
           <StepCard step={steps[steps.length - 1]} a={a} b={b} card={card} health={hp[hp.length - 1]} reduce />
-          <View style={{ alignItems: 'center' }}>
-            <Button label="Fight again" icon={icons.replay} variant="secondary" onPress={start} />
-          </View>
         </>
       )}
     </View>
@@ -580,7 +593,13 @@ const styles = StyleSheet.create({
   flash: { position: 'absolute', backgroundColor: 'rgba(255,255,255,0.85)', boxShadow: '0 0 120px 90px rgba(255,255,255,0.85)' },
   go: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
   say: { ...type.body, ...lift, color: color.text, textAlign: 'center' },
-  hpBox: { width: '100%', gap: 3 },
+  hud: { flexDirection: 'row', alignItems: 'flex-start', gap: space.sm },
+  hudSide: { flex: 1, minWidth: 0, gap: 4 },
+  hudTrack: { height: 18, borderRadius: 3, borderWidth: 2, borderColor: color.text, backgroundColor: 'rgba(0,0,0,0.55)', overflow: 'hidden' },
+  hudFill: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 },
+  hudRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: space.sm, paddingHorizontal: 2 },
+  hudName: { ...type.headline, ...lift, color: color.text, flexShrink: 1 },
+  hudVs: { ...type.headline, ...lift, color: STAR, lineHeight: 18 },
   hpHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.sm },
   hpName: { ...type.caption, ...lift, color: color.text, fontFamily: font.semibold, flexShrink: 1 },
   hpNum: { ...type.caption, ...lift, ...type.number, color: color.text },

@@ -23,7 +23,8 @@ export default function FightScreen() {
   const card = useMemo(() => (ea && eb ? fightCard(ea, eb, empires) : null), [ea, eb, empires]);
 
   if (world.isPending) return <Screen><StateView loading /></Screen>;
-  if (world.error) return <Screen><StateView error={world.error} onRetry={() => void world.refetch()} /></Screen>;
+  // A failed background refetch keeps the fight on screen; only a first load without data shows the error.
+  if (world.error && !world.data) return <Screen><StateView error={world.error} onRetry={() => void world.refetch()} /></Screen>;
   if (!ea || !eb || !card || ea === eb) {
     return <Screen><StateView empty={{ title: 'Pick two people.', body: 'Choose two different people in World, What if, Versus, then press Fight.' }} /></Screen>;
   }
