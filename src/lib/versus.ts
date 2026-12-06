@@ -198,3 +198,110 @@ export function versusScore(frame: Frame, a: SimEmpire, b: SimEmpire): { a: Corn
   const gap = ca.score - cb.score;
   return { a: ca, b: cb, basis: fortune ? 'fortune' : 'shares', lead: Math.abs(gap) < 1e-4 ? null : gap > 0 ? 'a' : 'b' };
 }
+
+// ---- The fight ------------------------------------------------------------------------------------------------
+// A fighting-game view of two people (src/app/fight.tsx). Every number is a recorded value: an ability is a metric
+// the person has recorded, its level (1 to 100) is where their value ranks among everyone tracked who has that
+// metric recorded, and health only falls by a level lost. Nothing is sampled or invented.
+
+export type FightMetricKey = 'companies' | 'reach' | 'margin' | 'stake' | 'revenue' | 'profit' | 'worth';
+/** How a raw value is shown: dollars, a share (0.25 = 25%), or a plain count. */
+export type FightKind = 'usd' | 'pct' | 'count';
+// Weakest signal first, net worth last among the shared abilities.
+const FIGHT_METRICS: { key: FightMetricKey; label: string; kind: FightKind; value: (e: SimEmpire) => number | null }[] = [
+  { key: 'companies', label: 'Companies', kind: 'count', value: (e) => e.companies.length },
+  {
+    key: 'reach',
+    label: 'Global reach',
+    kind: 'count',
+    value: (e) => new Set(e.companies.flatMap((c) => c.regions.filter((r) => r.country && r.revenue_usd > 0).map((r) => r.country!))).size,
+  },
+  { key: 'margin', label: 'Operating margin', kind: 'pct', value: (e) => mainCompany(e)?.margin ?? null },
+  { key: 'stake', label: 'Biggest stake', kind: 'usd', value: (e) => Math.max(0, ...e.stakes.map((s) => s.value ?? 0)) },
+  { key: 'revenue', label: 'Revenue', kind: 'usd', value: (e) => { const c = mainCompany(e); return c ? revenueOf(c) : null; } },
+  { key: 'profit', label: 'Operating profit', kind: 'usd', value: (e) => { const c = mainCompany(e); return c && c.margin != null ? revenueOf(c) * c.margin : null; } },
+  { key: 'worth', label: 'Net worth', kind: 'usd', value: (e) => e.person.net_worth_usd },
+];
+
+export type Ability = { key: FightMetricKey; label: string; kind: FightKind; value: number; level: number };
+export type FightSide = 'a' | 'b';
+export type FightRound = {
+  metric: Ability['key'];
+  label: string;
+  kind: FightKind;
+  a: { value: number; level: number };
+  b: { value: number; level: number };
+  /** Who lands the hit; null when the levels are equal (no damage, both bounce). */
+  hit: FightSide | null;
+  damage: number;
+  /** Health (0 to 100) after the round. */
+  healthA: number;
+  healthB: number;
+};
+export type FightSuper = { by: FightSide; abilities: Ability[]; /** The levels added together. */ level: number; damage: number; healthA: number; healthB: number };
+export type FightCard = {
+  rounds: FightRound[];
+  supers: FightSuper[];
+  /** Health lost per lost round or leftover ability: 100 / the shared abilities. */
+  chunk: number;
+  healthA: number;
+  healthB: number;
+  /** Higher health after everything; null for a draw. */
+  winner: FightSide | null;
+  /** Whether the loser's health actually reached 0 on recorded damage (else they lose on points). */
+  knockout: boolean;
+};
+
+/** Rank percentile as a level: 1 for the lowest value among those recorded, 100 for the highest; ties share a level. */
+export function levelOf(value: number, pool: number[]): number {
+  if (pool.length < 2) return 100;
+  const less = pool.filter((v) => v < value).length;
+  const same = pool.filter((v) => v === value).length;
+  return 1 + Math.round((99 * (less + (same - 1) / 2)) / (pool.length - 1));
+}
+
+/** Both fighters' abilities (recorded metrics > 0), levelled against everyone in `all` who has that metric. */
+export function abilitiesOf(e: SimEmpire, all: SimEmpire[]): Ability[] {
+  const pool = [...all.filter((x) => x.person.id !== e.person.id), e];
+  return FIGHT_METRICS.flatMap((m) => {
+    const v = m.value(e);
+    if (v == null || !(v > 0)) return [];
+    const values = pool.map(m.value).filter((x): x is number => x != null && x > 0);
+    return [{ key: m.key, label: m.label, kind: m.kind, value: v, level: levelOf(v, values) }];
+  });
+}
+
+/**
+ * The fight: shared abilities one to one (higher level takes a chunk of the other's health; equal levels, none), then
+ * each fighter's leftover abilities combine into one super attack, a chunk per ability. Both start at 100 health;
+ * the chunk is 100 / the shared abilities, so the rounds alone can take a fighter to 0.
+ */
+export function fightCard(a: SimEmpire, b: SimEmpire, all: SimEmpire[]): FightCard {
+  const ab = abilitiesOf(a, all);
+  const bb = abilitiesOf(b, all);
+  const shared = ab.filter((x) => bb.some((y) => y.key === x.key));
+  const chunk = 100 / Math.max(shared.length, 1);
+  let healthA = 100;
+  let healthB = 100;
+  const rounds: FightRound[] = shared.map((x) => {
+    const y = bb.find((z) => z.key === x.key)!;
+    const hit: FightSide | null = x.level > y.level ? 'a' : y.level > x.level ? 'b' : null;
+    if (hit === 'a') healthB = Math.max(0, healthB - chunk);
+    if (hit === 'b') healthA = Math.max(0, healthA - chunk);
+    return { metric: x.key, label: x.label, kind: x.kind, a: { value: x.value, level: x.level }, b: { value: y.value, level: y.level }, hit, damage: hit ? chunk : 0, healthA, healthB };
+  });
+  const supers: FightSuper[] = [];
+  for (const [by, mine, theirs] of [['a', ab, bb], ['b', bb, ab]] as const) {
+    const left = mine.filter((x) => !theirs.some((y) => y.key === x.key));
+    if (!left.length) continue;
+    const damage = chunk * left.length;
+    if (by === 'a') healthB = Math.max(0, healthB - damage);
+    else healthA = Math.max(0, healthA - damage);
+    supers.push({ by, abilities: left, level: left.reduce((n, x) => n + x.level, 0), damage, healthA, healthB });
+  }
+  const r = (n: number) => Math.round(n * 100) / 100;
+  healthA = r(healthA);
+  healthB = r(healthB);
+  const winner: FightSide | null = healthA === healthB ? null : healthA > healthB ? 'a' : 'b';
+  return { rounds, supers, chunk, healthA, healthB, winner, knockout: winner != null && (winner === 'a' ? healthB : healthA) === 0 };
+}

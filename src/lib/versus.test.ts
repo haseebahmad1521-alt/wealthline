@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { simEvents, simulate, type SimCountry, type SimEmpire } from './simulate.ts';
-import { battleground, callMatch, mainCompany, suggestedMatches, versusScenario, versusScore } from './versus.ts';
+import { abilitiesOf, battleground, callMatch, fightCard, levelOf, mainCompany, suggestedMatches, versusScenario, versusScore } from './versus.ts';
 
 const countries: SimCountry[] = [{ iso2: 'US', gdp_usd: 30, region: 'NAC' }, { iso2: 'IN', gdp_usd: 4, region: 'SAS' }];
 const co = (id: string, regions: { region: string; country: string | null; revenue_usd: number }[]) => ({ id, name: id, sector: null, listed: true, regions });
@@ -80,4 +80,61 @@ test('in a called match the scoreboard ends with the called winner ahead', () =>
     const end = versusScore(simulate(s, [first, second], countries, 12), first, second);
     assert.equal(end.lead, call.winner);
   }
+});
+
+test('levels are rank percentiles among everyone with the metric recorded', () => {
+  assert.equal(levelOf(5, [1, 5, 9]), 51);
+  assert.equal(levelOf(9, [1, 5, 9]), 100);
+  assert.equal(levelOf(1, [1, 5, 9]), 1);
+  assert.equal(levelOf(3, [3, 3]), 51); // ties share a level
+  assert.equal(levelOf(3, [3]), 100);
+});
+
+const fighter = (slug: string, worth: number | null, c: { margin?: number | null; rev?: number; countries?: string[]; stake?: number }): SimEmpire => ({
+  person: { id: slug, slug, name: slug, net_worth_usd: worth },
+  companies: [{ id: `${slug}-co`, name: slug, listed: true, margin: c.margin ?? null, regions: (c.countries ?? ['US']).map((k) => ({ region: k, country: k, revenue_usd: (c.rev ?? 0) / (c.countries ?? ['US']).length })) }],
+  stakes: c.stake ? [{ company: { id: `${slug}-co` }, value: c.stake }] : [],
+});
+
+test('shared abilities fight one to one, leftovers become a super attack, and the fight ends decisively', () => {
+  const big = fighter('big', 900, { margin: 0.3, rev: 500, countries: ['US', 'IN', 'JP'], stake: 400 });
+  const mid = fighter('mid', 400, { margin: 0.1, rev: 200, countries: ['US'] }); // no stake recorded
+  const low = fighter('low', 100, { margin: 0.05, rev: 50, countries: ['US'], stake: 10 });
+  const all = [big, mid, low];
+  assert.deepEqual(abilitiesOf(mid, all).map((x) => x.key), ['companies', 'reach', 'margin', 'revenue', 'profit', 'worth']);
+  const card = fightCard(big, mid, all);
+  // Shared: companies (equal, 1 each), reach, margin, revenue, profit, worth. Stake is only Big's.
+  assert.deepEqual(card.rounds.map((r) => r.metric), ['companies', 'reach', 'margin', 'revenue', 'profit', 'worth']);
+  assert.equal(card.rounds[0].hit, null);
+  assert.equal(card.rounds[0].damage, 0);
+  assert.deepEqual(card.rounds.slice(1).map((r) => r.hit), ['a', 'a', 'a', 'a', 'a']);
+  assert.equal(card.chunk, 100 / 6);
+  assert.equal(card.supers.length, 1);
+  assert.equal(card.supers[0].by, 'a');
+  assert.deepEqual(card.supers[0].abilities.map((x) => x.key), ['stake']);
+  assert.equal(card.healthA, 100);
+  assert.equal(card.healthB, 0); // five lost rounds and the super attack finish Mid
+  assert.equal(card.winner, 'a');
+  assert.equal(card.knockout, true);
+  // Health only falls, and each round records it.
+  assert.ok(card.rounds.every((r, i) => i === 0 || r.healthB <= card.rounds[i - 1].healthB));
+});
+
+test('a fight with nothing to separate the two is a draw', () => {
+  const x = fighter('x', 100, { margin: 0.1, rev: 100 });
+  const y = fighter('y', 100, { margin: 0.1, rev: 100 });
+  const card = fightCard(x, y, [x, y]);
+  assert.equal(card.winner, null);
+  assert.equal(card.healthA, 100);
+  assert.equal(card.healthB, 100);
+  assert.equal(card.supers.length, 0);
+  assert.equal(card.knockout, false);
+});
+
+test('a missing net worth is left out, never guessed', () => {
+  const x = fighter('x', null, { margin: 0.1, rev: 100 });
+  const y = fighter('y', 100, { margin: 0.2, rev: 100 });
+  const card = fightCard(x, y, [x, y]);
+  assert.ok(!card.rounds.some((r) => r.metric === 'worth'));
+  assert.deepEqual(card.supers.map((s) => [s.by, s.abilities.map((a) => a.key)]), [['b', ['worth']]]); // Net worth is Y's alone
 });
