@@ -38,7 +38,7 @@ function Step({ project, owner, place, height, i, shift }: { project: Project; o
         {/* Web: the planet scene draws this step as a 3D pillar (slots 3–5, after the Rankings podium). */}
         <Rise i={i} from={height} style={[styles.pedestal, web ? styles.narrow : metal(place), { height }]}>
           {web && <View ref={(el) => void (scene.podium[2 + place] = el as unknown as HTMLElement | null)} onLayout={() => scene.invalidate?.()} style={StyleSheet.absoluteFill} pointerEvents="none" />}
-          <Text style={[styles.pedestalText, web && styles.onFront]}>{place}</Text>
+          {!web && <Text style={[styles.pedestalText]}>{place}</Text>}
         </Rise>
       </Pressable>
     </Link>
@@ -129,8 +129,6 @@ const styles = StyleSheet.create({
   // Names sit straight on space on web, not on glass.
   lifted: { textShadowColor: 'rgba(0,0,0,0.85)', textShadowRadius: 6, textShadowOffset: { width: 0, height: 1 } },
   narrow: { alignSelf: 'center', width: '72%', maxWidth: 130 },
-  // Below the 3D pillar's top face, onto its front.
-  onFront: { marginTop: 20 },
   pedestal: { alignSelf: 'stretch', borderTopLeftRadius: radius.sm, borderTopRightRadius: radius.sm, alignItems: 'center', justifyContent: 'center' },
   pedestalText: { ...type.title, color: ON_METAL, fontSize: 26, lineHeight: 30, textShadowColor: 'rgba(255,255,255,0.35)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 1 },
   list: { paddingVertical: space.xs, borderRadius: radius.lg },

@@ -111,7 +111,7 @@ function Step({ person, place, height, i, shift }: { person: Person; place: numb
         {/* Web: the planet scene draws this step as a 3D pillar running down to Earth; native ends it cleanly. */}
         <Rise i={i} from={height} style={[styles.pedestal, web ? [styles.narrow, { height }] : [metal(place), { height: height + RUN }]]}>
           {web && <View ref={(el) => void (scene.podium[place - 1] = el as unknown as HTMLElement | null)} onLayout={() => scene.invalidate?.()} style={StyleSheet.absoluteFill} pointerEvents="none" />}
-          <Text style={[styles.pedestalText, { lineHeight: height }, web && styles.onFront]}>{place}</Text>
+          {!web && <Text style={[styles.pedestalText, { lineHeight: height }]}>{place}</Text>}
         </Rise>
       </Pressable>
     </Link>
@@ -271,8 +271,6 @@ const styles = StyleSheet.create({
   ring: { padding: 4 },
   pedestal: { alignSelf: 'stretch', borderTopLeftRadius: radius.sm, borderTopRightRadius: radius.sm, alignItems: 'center' },
   narrow: { alignSelf: 'center', width: '72%', maxWidth: 130 },
-  // Below the 3D pillar's top face, onto its front.
-  onFront: { marginTop: 20 },
   pedestalText: { ...type.title, ...onMetalText, fontSize: 30 },
   pair: { flexDirection: 'row', gap: space.sm, flexWrap: 'wrap' },
   // 150px basis: two cards side by side from ~330px, stacked on 320px phones.

@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- The podium place numbers are drawn on the front of the pillars, the pillars reach further down towards Earth, and the Projects rocket flies in the free top-right corner (web).
 - The podium pillars are now round metal columns with a circular top (web).
 - The Projects podium now has the same metal pillars in the space scene as Rankings, with the titles leaning back to match (web).
 - The podium pillars fade out sooner, so the text further down the Rankings page stays easy to read.

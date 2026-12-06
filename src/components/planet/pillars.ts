@@ -4,14 +4,14 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 
-import { MEDAL } from '@/components/arena';
+import { MEDAL, ON_METAL } from '@/components/arena';
 
 // How far in front of the camera the pillar tops hang, as a share of the way down to Earth's surface. Smaller values
 // make the pillars taper harder towards the planet.
 const NEAR = 0.4;
-// Where the fade starts and ends, as shares of the length: gone well before the page's next section, so text there
-// stays readable on phones (owner, Dec 6).
-const FADE = [0.02, 0.3];
+// Where the fade starts and ends, as shares of the length. Long enough that the pillars still reach down towards Earth
+// while the page scrolls (owner, Dec 6; 0.02 to 0.3 cut them off too soon).
+const FADE = [0.08, 0.65];
 // Longest pillar, in pillar widths: from the low Projects (rocket) camera the run to Earth is far longer, and the pillars
 // would cross the sections below.
 const MAX_RUN = 6;
@@ -60,6 +60,28 @@ export function createPillars(renderer: THREE.WebGLRenderer): Pillars {
     return m;
   });
 
+  // The place number as a flat sprite on each pillar's front, just under the top rim.
+  const sprites = meshes.map((_, i) => {
+    const c = document.createElement('canvas');
+    c.width = c.height = 128;
+    const g = c.getContext('2d')!;
+    g.font = '700 96px Inter_700Bold, Inter, system-ui, sans-serif';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.fillStyle = 'rgba(255,255,255,0.35)';
+    g.fillText(String((i % 3) + 1), 64, 70);
+    g.fillStyle = ON_METAL;
+    g.fillText(String((i % 3) + 1), 64, 68);
+    const map = new THREE.CanvasTexture(c);
+    map.colorSpace = THREE.SRGBColorSpace;
+    // No depth test: the camera-facing sprite would otherwise cut into the round pillar it sits on.
+    const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map, transparent: true, depthTest: false }));
+    sprite.renderOrder = 1;
+    sprite.visible = false;
+    group.add(sprite);
+    return sprite;
+  });
+
   const earth = new THREE.Vector3();
   const a = new THREE.Vector3();
   const x = new THREE.Vector3();
@@ -88,11 +110,11 @@ export function createPillars(renderer: THREE.WebGLRenderer): Pillars {
       const el = show > 0.01 ? els[i] : null;
       const r = el && getComputedStyle(el).visibility !== 'hidden' ? el.getBoundingClientRect() : undefined;
       if (!r || r.width < 1 || r.bottom < -vp.h || r.top > vp.h * 2) {
-        mesh.visible = false;
+        mesh.visible = sprites[i].visible = false;
         return;
       }
-      mesh.visible = true;
-      (mesh.material as THREE.MeshStandardMaterial).opacity = show;
+      mesh.visible = sprites[i].visible = true;
+      (mesh.material as THREE.MeshStandardMaterial).opacity = sprites[i].material.opacity = show;
       toCam(r.left, r.top, depth, left, vp, camera);
       toCam(r.right, r.top, depth, right, vp, camera);
       const width = left.distanceTo(right);
@@ -105,6 +127,9 @@ export function createPillars(renderer: THREE.WebGLRenderer): Pillars {
       mesh.scale.set(width, Math.min(length, width * MAX_RUN), width);
       // The top disc's back edge lines up with the step's top edge on the page, so it never covers the text above.
       mesh.position.copy(left).add(right).multiplyScalar(0.5).addScaledVector(z, width / 2);
+      // Just in front of the cylinder's nearest line, a little below the rim.
+      sprites[i].position.copy(mesh.position).addScaledVector(z, width * 0.5).addScaledVector(up, -width * 0.12);
+      sprites[i].scale.setScalar(width * 0.5);
     });
   }
 
@@ -114,6 +139,10 @@ export function createPillars(renderer: THREE.WebGLRenderer): Pillars {
     dispose() {
       geo.dispose();
       meshes.forEach((m) => (m.material as THREE.Material).dispose());
+      sprites.forEach((sp) => {
+        sp.material.map?.dispose();
+        sp.material.dispose();
+      });
       env.dispose();
     },
   };

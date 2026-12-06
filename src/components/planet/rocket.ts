@@ -291,8 +291,9 @@ export function createRocket(): Rocket {
     const t = now / 1000;
     const hh = DEPTH * Math.tan((fovDeg / 2) * (Math.PI / 180));
     const hw = hh * aspect;
-    // Bottom-right third; a little smaller where the screen is narrow, so it never crowds a phone.
-    const L = Math.min(hh * 0.62, hw * 0.95);
+    // Top right, where the Projects page has room beside its title (owner, Dec 6: the podium pillars hid it lower down);
+    // a little smaller where the screen is narrow, so it never crowds a phone.
+    const L = Math.min(hh * 0.42, hw * 0.7);
     const eased = mix * mix * (3 - 2 * mix);
     // Flies in from below-right along its own heading.
     const away = (1 - eased) * L * 1.6;
@@ -301,7 +302,7 @@ export function createRocket(): Rocket {
     const wy = reduce ? 0 : hh * (0.04 * Math.sin(t * 0.067 + 2.1) + 0.02 * Math.sin(t * 0.157));
     // Shifted back along its lean so the steeper tilt keeps the nose on screen at phone widths.
     const back = L * 0.45;
-    craft.position.set(hw * 0.5 + wx + Math.sin(LEAN) * (away + back), -hh * 0.5 + wy - Math.cos(LEAN) * (away + back * 0.4), -DEPTH);
+    craft.position.set(hw * 0.7 + wx + Math.sin(LEAN) * (away + back), hh * 0.58 + wy - Math.cos(LEAN) * (away + back * 0.4), -DEPTH);
     craft.rotation.set(0, 0, LEAN);
     craft.scale.setScalar(L);
     // Floaty: two summed sines of yaw and roll so the hull turns in the light (none under reduced motion).
@@ -438,7 +439,7 @@ export function createRocket(): Rocket {
     // Every 6–12 s a very faint cloud sweeps fast across, in front of the rocket.
     if (motion && t > cloudAt && sweep.age >= sweep.life) {
       sweep.age = 0;
-      sweep.y = (Math.random() * 0.8 - 0.7) * hh;
+      sweep.y = (Math.random() * 0.8 + 0.3) * hh;
       cloudAt = t + 6 + Math.random() * 6;
     }
     if (motion && sweep.age < sweep.life) {
