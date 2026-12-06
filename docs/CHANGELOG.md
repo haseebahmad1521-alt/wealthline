@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- App Store listing set up: free, available everywhere except mainland China, with description, age rating and privacy details.
 
 - The web preview now starts on port 8081 instead of 3000, which Docker/WSL reserves, so it reliably prints its address.
 - The fight shows fighting-game health bars across the top with the names under them, and Fight again sits between the fighters.
