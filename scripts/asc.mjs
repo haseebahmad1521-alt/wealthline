@@ -32,4 +32,4 @@ const res = await fetch(`https://api.appstoreconnect.apple.com${path}`, {
 });
 const text = await res.text();
 console.log(res.status, res.statusText);
-console.log(text.slice(0, 8000));
+console.log(text);
