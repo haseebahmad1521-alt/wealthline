@@ -9,8 +9,6 @@ import { MEDAL } from '@/components/arena';
 // How far in front of the camera the pillar tops hang, as a share of the way down to Earth's surface. Smaller values
 // make the pillars taper harder towards the planet.
 const NEAR = 0.4;
-// Pillar depth front to back, as a share of its width.
-const DEPTH = 0.3;
 // Where the fade starts and ends, as shares of the length: gone well before the page's next section, so text there
 // stays readable on phones (owner, Dec 6).
 const FADE = [0.02, 0.3];
@@ -19,6 +17,8 @@ const FADE = [0.02, 0.3];
 const MAX_RUN = 6;
 // Vertex rows along the length, so the fade can hold full strength near the top.
 const ROWS = 12;
+// Segments round the cylinder: enough for a smooth rim on a wide desktop pillar.
+const SIDES = 64;
 
 export type Pillars = {
   group: THREE.Group;
@@ -36,8 +36,9 @@ export function createPillars(renderer: THREE.WebGLRenderer): Pillars {
   const sun = new THREE.DirectionalLight(0xfff4e6, 1.6);
   group.add(sun, sun.target);
 
-  // A unit box, top face at y = 0, running down to y = −1. Full strength near the top, fading out on the way down to the surface.
-  const geo = new THREE.BoxGeometry(1, 1, 1, 1, ROWS, 1);
+  // A unit-wide cylinder (owner, Dec 6: round pillars with a circular top), top face at y = 0, running down to y = −1.
+  // Full strength near the top, fading out on the way down to the surface.
+  const geo = new THREE.CylinderGeometry(0.5, 0.5, 1, SIDES, ROWS);
   geo.translate(0, -0.5, 0);
   const ys = geo.getAttribute('position');
   const rgba = new Float32Array(ys.count * 4);
@@ -47,7 +48,7 @@ export function createPillars(renderer: THREE.WebGLRenderer): Pillars {
   }
   geo.setAttribute('color', new THREE.BufferAttribute(rgba, 4));
 
-  // One set for the Rankings podium, one for Projects (scene.podium 0�2 and 3�5).
+  // One set for the Rankings podium, one for Projects (scene.podium 0–2 and 3–5).
   const meshes = [...MEDAL, ...MEDAL].map((tone) => {
     const m = new THREE.Mesh(
       geo,
@@ -101,9 +102,9 @@ export function createPillars(renderer: THREE.WebGLRenderer): Pillars {
       z.crossVectors(x, up);
       basis.makeBasis(x, up, z);
       mesh.quaternion.setFromRotationMatrix(basis);
-      mesh.scale.set(width, Math.min(length, width * MAX_RUN), width * DEPTH);
-      // The top's back edge lines up with the step's top edge on the page, so the top face never covers the text above.
-      mesh.position.copy(left).add(right).multiplyScalar(0.5).addScaledVector(z, (width * DEPTH) / 2);
+      mesh.scale.set(width, Math.min(length, width * MAX_RUN), width);
+      // The top disc's back edge lines up with the step's top edge on the page, so it never covers the text above.
+      mesh.position.copy(left).add(right).multiplyScalar(0.5).addScaledVector(z, width / 2);
     });
   }
 
