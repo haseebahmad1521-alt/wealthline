@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- App Store screenshots for iPhone and iPad, and the store description now mentions free AI chat.
 - Public "What if" questions can be reported or hidden; three reports take one down for everyone.
 - You can delete your account yourself from the Account screen.
 - AI chat is now free for everyone: 5 messages per account, no invite or plan needed. Privacy policy and terms say so.
