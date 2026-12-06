@@ -196,6 +196,20 @@ export async function setFirstName(name: string): Promise<void> {
   if (error) throw error;
 }
 
+/** Deletes the signed-in account and everything tied to it, then forgets it on this device. */
+export async function deleteAccount(email: string): Promise<void> {
+  await call<{ deleted: true }>('delete-account', {});
+  try {
+    const all = JSON.parse((await getItem('wl.device_tokens')) ?? '{}');
+    delete all[email.toLowerCase()];
+    await setItem('wl.device_tokens', JSON.stringify(all));
+  } catch {
+    // nothing stored for it
+  }
+  // The server session is gone with the user: only the local copy is left to clear.
+  await db().auth.signOut({ scope: 'local' });
+}
+
 export async function signOut(): Promise<void> {
   await db().auth.signOut();
 }

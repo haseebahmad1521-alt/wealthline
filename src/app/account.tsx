@@ -2,11 +2,13 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
+import { confirm as ask } from '@/components/admin/crud';
 import { InstallCard } from '@/components/install-card';
 import { Body, Button, Caption, Heading, Icon, Screen, Surface, icons, minTouch } from '@/components/ui';
 import {
   activate,
   confirm,
+  deleteAccount,
   enabledProviders,
   resetPassword,
   passwordRules,
@@ -267,6 +269,26 @@ export default function Account() {
         </Surface>
         <NameCard saved={typeof session.user.user_metadata?.first_name === 'string' ? session.user.user_metadata.first_name : ''} />
         <InstallCard />
+        <Surface style={styles.card}>
+          <Heading level={2}>Delete account.</Heading>
+          <Body>This removes your account, watchlist, saved views, chats and everything else tied to it, right away. It can’t be undone.</Body>
+          <Button
+            label="Delete my account"
+            variant="secondary"
+            disabled={busy}
+            loading={busy}
+            onPress={() =>
+              void ask('Delete your account?', 'Your account and everything tied to it are removed for good.').then((yes) => {
+                if (yes)
+                  void run(async () => {
+                    await deleteAccount(session.user.email ?? '');
+                    setNotice('Your account and everything tied to it are deleted.');
+                  });
+              })
+            }
+          />
+          {error && <Text accessibilityRole="alert" style={[type.body, { color: color.loss }]}>{error}</Text>}
+        </Surface>
       </>
     );
   } else if (step === 'inbox') {

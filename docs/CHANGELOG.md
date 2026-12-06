@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- You can delete your account yourself from the Account screen.
 - AI chat is now free for everyone: 5 messages per account, no invite or plan needed. Privacy policy and terms say so.
 - The website footer now has a contact link.
 - App Store listing set up: free, available everywhere except mainland China, with description, age rating and privacy details.
