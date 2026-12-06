@@ -12,6 +12,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Glass } from '@/components/glass';
 import type { GlobeArc, GlobeFill, GlobeMarker, GlobePulse, GlobeSite } from '@/components/globe';
 import { portraitAt, portraitPx } from '@/lib/portrait';
+import { monogramSvg } from '@/lib/monogram';
 import { latLngToUnit } from '@/lib/sun';
 import { clampZoom, scene, zoomFactor } from '@/lib/scene';
 import { color, font, radius, space } from '@/theme';
@@ -244,8 +245,10 @@ export function WorldGlobe({
         img.style.cssText = 'width:100%;height:100%;border-radius:50%;object-fit:cover;object-position:top;display:block';
         face.appendChild(img);
       } else {
-        face.textContent = m.label.split(/\s+/).map((w) => w[0]).slice(0, 2).join('');
-        face.style.cssText += `;display:flex;align-items:center;justify-content:center;background:#1C1E26;color:${color.textSecondary};font:600 ${Math.round(S * 0.36)}px Inter_600SemiBold, Inter, system-ui`;
+        const mono = document.createElement('div');
+        mono.innerHTML = monogramSvg(m.label, `w${m.key}`);
+        mono.style.cssText = 'width:100%;height:100%;border-radius:50%;overflow:hidden';
+        face.appendChild(mono);
       }
       const count = document.createElement('span');
       count.style.cssText = `position:absolute;right:-6px;top:-6px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:${color.action};color:${color.onAction};` +

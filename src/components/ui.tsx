@@ -1,6 +1,6 @@
 import { useFocusEffect } from '@/lib/nav';
 import { HeaderHeightContext } from '@/lib/nav';
-import { useCallback, useContext, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useContext, useId, useRef, useState, type ReactNode } from 'react';
 import {
   ActivityIndicator,
   Image,
@@ -20,6 +20,8 @@ import {
 import { Glass } from '@/components/glass';
 import { direction, formatDate, formatTime, percent } from '@/lib/format';
 import { portraitAt, portraitPx } from '@/lib/portrait';
+import { monogramSvg } from '@/lib/monogram';
+import { SvgXml } from 'react-native-svg';
 import { useMoney } from '@/lib/currency';
 import { reportScroll, scene, type CameraAngle } from '@/lib/scene';
 import type { LiveStatus } from '@/lib/live';
@@ -206,7 +208,7 @@ export function Button({
 
 export function Portrait({ uri, name, size, rounded }: { uri: string | null; name: string; size: number; rounded?: number }) {
   const r = rounded ?? size / 2;
-  const initials = name.split(/\s+/).map((w) => w[0]).slice(0, 2).join('');
+  const uid = useId();
   // A display-sized thumbnail; the original only if the thumbnail can't be had.
   const [full, setFull] = useState(false);
   // Cover the square but keep the top of the photo (faces), which a plain Image's cover would crop from the centre.
@@ -227,8 +229,8 @@ export function Portrait({ uri, name, size, rounded }: { uri: string | null; nam
       />
     </View>
   ) : (
-    <View style={[styles.initials, { width: size, height: size, borderRadius: r }]}>
-      <Text style={[type.headline, { color: color.textSecondary, fontSize: size * 0.36 }]}>{initials}</Text>
+    <View style={{ width: size, height: size, borderRadius: r, overflow: 'hidden' }} accessible accessibilityRole="image" accessibilityLabel={name}>
+      <SvgXml xml={monogramSvg(name, uid)} width={size} height={size} />
     </View>
   );
 }
@@ -340,7 +342,6 @@ const styles = StyleSheet.create({
   buttonSecondary: { backgroundColor: color.actionTint },
   disabled: { opacity: 0.45 },
   pressed: { opacity: 0.75 },
-  initials: { backgroundColor: color.fill, alignItems: 'center', justifyContent: 'center' },
   zoom: { flex: 1, backgroundColor: 'rgba(0,0,0,0.85)', padding: space.lg, justifyContent: 'center', alignItems: 'center' },
   zoomImage: { width: '100%', height: '100%' },
   state: { alignItems: 'center', gap: space.md, paddingVertical: space.xxl, paddingHorizontal: space.lg },
