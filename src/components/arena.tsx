@@ -87,6 +87,12 @@ export const LIFT = web ? 60 : 0;
 // The vanishing point is under the middle pillar, so the side columns lean in like the pillars do.
 const TILT = '-9deg';
 const VANISH = 120;
+/** Web: a soft shadow on the 3D pillar's top, under the name block standing on it. */
+export const Blob = () => (web ? <View pointerEvents="none" style={styles.blob} /> : null);
+
+/** Web: a dark pill keeps the bottom line of a name block readable where it hovers over the pale metal top. */
+export const Pill = ({ children }: { children: ReactNode }) => <View style={web ? styles.pill : null}>{children}</View>;
+
 /** Web: tilt a podium name block back; `shift` is its column's distance from the middle column. */
 export const leanBack = (shift: number) =>
   web ? { transformOrigin: 'center bottom', transform: [{ translateX: shift }, { translateY: VANISH }, { perspective: 1000 }, { rotateX: TILT }, { translateY: -VANISH }, { translateX: -shift }] } : null;
@@ -106,12 +112,13 @@ function Step({ person, place, height, i, shift, big }: { person: Person; place:
           <Text style={[type.headline, styles.center, styles.lifted, { color: color.text }]} numberOfLines={2}>
             {person.name.replace(/ & family$/, '')}
           </Text>
-          {person.net_worth_usd != null && <Text style={[type.number, { color: color.text, fontSize: place === 1 ? 18 : 15 }]}>{money.format(person.net_worth_usd)}</Text>}
-          {delta === 0 ? <Caption>No change</Caption> : delta != null ? <Change delta={delta} base={person.prev_net_worth_usd!} size={12} compact /> : null}
+          {person.net_worth_usd != null && <Text style={[type.number, styles.lifted, { color: color.text, fontSize: place === 1 ? 18 : 15 }]}>{money.format(person.net_worth_usd)}</Text>}
+          {delta != null && <Pill>{delta === 0 ? <Caption>No change</Caption> : <Change delta={delta} base={person.prev_net_worth_usd!} size={12} compact />}</Pill>}
           </View>
         </Rise>
         {/* Web: the planet scene draws this step as a 3D pillar running down to Earth; native ends it cleanly. */}
         <Rise i={i} from={height} style={[styles.pedestal, web ? [styles.narrow, { height }] : [metal(place), { height: height + RUN }]]}>
+          <Blob />
           {web && <View ref={(el) => void (scene.podium[place - 1] = el as unknown as HTMLElement | null)} onLayout={() => scene.invalidate?.()} style={StyleSheet.absoluteFill} pointerEvents="none" />}
           {!web && <Text style={[styles.pedestalText, { lineHeight: height }]}>{place}</Text>}
         </Rise>
@@ -277,6 +284,8 @@ const styles = StyleSheet.create({
   ring: { padding: 4 },
   pedestal: { alignSelf: 'stretch', borderTopLeftRadius: radius.sm, borderTopRightRadius: radius.sm, alignItems: 'center' },
   narrow: { alignSelf: 'center', width: '72%', maxWidth: 130 },
+  pill: { backgroundColor: 'rgba(0,0,0,0.6)', borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 },
+  blob: { position: 'absolute', top: -6, left: '18%', right: '18%', height: 12, borderRadius: 999, backgroundColor: 'rgba(0,0,0,0.5)', filter: 'blur(5px)' },
   pedestalText: { ...type.title, ...onMetalText, fontSize: 30 },
   pair: { flexDirection: 'row', gap: space.sm, flexWrap: 'wrap' },
   // 150px basis: two cards side by side from ~330px, stacked on 320px phones.

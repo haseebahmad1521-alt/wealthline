@@ -128,8 +128,8 @@ export function createPillars(renderer: THREE.WebGLRenderer): Pillars {
       basis.makeBasis(x, up, z);
       mesh.quaternion.setFromRotationMatrix(basis);
       mesh.scale.set(width, Math.min(length, width * MAX_RUN), width);
-      // The top disc's back edge lines up with the step's top edge on the page, so it never covers the text above.
-      mesh.position.copy(left).add(right).multiplyScalar(0.5).addScaledVector(z, width / 2);
+      // The top disc's centre sits on the step's top edge, so the name block above stands on the pillar (owner, Dec 6).
+      mesh.position.copy(left).add(right).multiplyScalar(0.5);
       labels[i].quaternion.copy(mesh.quaternion);
       labels[i].position.copy(mesh.position).addScaledVector(up, -width * (LABEL / 2 + 0.06));
       labels[i].scale.setScalar(width);

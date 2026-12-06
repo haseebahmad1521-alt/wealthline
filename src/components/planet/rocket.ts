@@ -295,14 +295,15 @@ export function createRocket(): Rocket {
     // a little smaller where the screen is narrow, so it never crowds a phone.
     const L = Math.min(hh * 0.42, hw * 0.5);
     const eased = mix * mix * (3 - 2 * mix);
-    // Flies in from below-right along its own heading.
-    const away = (1 - eased) * L * 1.6;
+    // Flies in from and out past the right edge of the screen (owner, Dec 6): off screen by half way, so it leaves at once
+    // instead of lingering while the next page comes in.
+    const off = Math.min((1 - mix) * 2, 1) ** 0.7 * (hw * 0.3 + L * 2.2);
     // The camera follows the rocket loosely: a slow wander of a few percent of the view so it never sits pinned.
     const wx = reduce ? 0 : hw * (0.05 * Math.sin(t * 0.083) + 0.025 * Math.sin(t * 0.191 + 1.3));
     const wy = reduce ? 0 : hh * (0.04 * Math.sin(t * 0.067 + 2.1) + 0.02 * Math.sin(t * 0.157));
     // Shifted back along its lean so the steeper tilt keeps the nose on screen at phone widths.
     const back = L * 0.45;
-    craft.position.set(hw * 0.7 + wx + Math.sin(LEAN) * (away + back), hh * 0.58 + wy - Math.cos(LEAN) * (away + back * 0.4), -DEPTH);
+    craft.position.set(hw * 0.7 + off + wx + Math.sin(LEAN) * back, hh * 0.58 + wy - Math.cos(LEAN) * back * 0.4, -DEPTH);
     craft.rotation.set(0, 0, LEAN);
     craft.scale.setScalar(L);
     // Floaty: two summed sines of yaw and roll so the hull turns in the light (none under reduced motion).
