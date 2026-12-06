@@ -130,7 +130,7 @@ const styles = StyleSheet.create({
   // A metal frame: the gradient shows in the padding around the portrait.
   ring: { padding: 4 },
   // Names sit straight on space on web, not on glass.
-  lifted: { textShadowColor: 'rgba(0,0,0,0.85)', textShadowRadius: 6, textShadowOffset: { width: 0, height: 1 } },
+  lifted: web ? ({ textShadow: '0 0 1px #000, 0 0 2px #000, 0 1px 5px rgba(0,0,0,0.9)' } as object) : { textShadowColor: 'rgba(0,0,0,0.85)', textShadowRadius: 6, textShadowOffset: { width: 0, height: 1 } },
   narrow: { alignSelf: 'center', width: '72%', maxWidth: 130 },
   pedestal: { alignSelf: 'stretch', borderTopLeftRadius: radius.sm, borderTopRightRadius: radius.sm, alignItems: 'center', justifyContent: 'center' },
   pedestalText: { ...type.title, color: ON_METAL, fontSize: 26, lineHeight: 30, textShadowColor: 'rgba(255,255,255,0.35)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 1 },

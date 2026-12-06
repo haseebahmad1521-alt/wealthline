@@ -8,7 +8,7 @@ import { MEDAL, ON_METAL } from '@/components/arena';
 
 // How far in front of the camera the pillar tops hang, as a share of the way down to Earth's surface. Smaller values
 // make the pillars taper harder towards the planet.
-const NEAR = 0.4;
+const NEAR = 0.3;
 // Where the fade starts and ends, as shares of the length. Long enough that the pillars still reach down towards Earth
 // while the page scrolls (owner, Dec 6; 0.02 to 0.3 cut them off too soon).
 const FADE = [0.08, 0.65];
@@ -85,6 +85,7 @@ export function createPillars(renderer: THREE.WebGLRenderer): Pillars {
     return label;
   });
 
+  const UPRIGHT = new THREE.Vector3(0, 1, 0);
   const earth = new THREE.Vector3();
   const a = new THREE.Vector3();
   const x = new THREE.Vector3();
@@ -121,9 +122,10 @@ export function createPillars(renderer: THREE.WebGLRenderer): Pillars {
       toCam(r.left, r.top, depth, left, vp, camera);
       toCam(r.right, r.top, depth, right, vp, camera);
       const width = left.distanceTo(right);
-      // Up the pillar = away from Earth; across = the screen's x, squared off against it; front = towards the camera.
-      x.set(1, 0, 0).addScaledVector(a, -a.x).normalize();
-      up.copy(a).negate();
+      // Up the pillar = halfway between away from Earth and the screen's up, so the pillars run down the screen rather than
+      // back behind the planet (owner, Dec 6); across = the screen's x, squared off against it; front = towards the camera.
+      up.copy(a).negate().add(UPRIGHT).normalize();
+      x.set(1, 0, 0).addScaledVector(up, -up.x).normalize();
       z.crossVectors(x, up);
       basis.makeBasis(x, up, z);
       mesh.quaternion.setFromRotationMatrix(basis);

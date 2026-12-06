@@ -275,17 +275,18 @@ const styles = StyleSheet.create({
   podiumCard: { paddingTop: space.lg, paddingHorizontal: space.sm, paddingBottom: 0, overflow: 'hidden', borderRadius: radius.lg },
   podium: { flexDirection: 'row', alignItems: 'flex-end', gap: space.sm, paddingTop: space.md },
   // Web desktop: the three pillars stand closer together than the full content width.
-  podiumWeb: { width: '100%', maxWidth: 820, alignSelf: 'center' },
+  podiumWeb: { width: '100%', maxWidth: 680, alignSelf: 'center' },
   // Names now sit straight on space, not on glass.
-  lifted: { textShadowColor: 'rgba(0,0,0,0.85)', textShadowRadius: 6, textShadowOffset: { width: 0, height: 1 } },
+  // Web: a thin dark outline plus a soft shadow, so the text reads over the pale pillar tops (owner, Dec 6).
+  lifted: web ? ({ textShadow: '0 0 1px #000, 0 0 2px #000, 0 1px 5px rgba(0,0,0,0.9)' } as object) : { textShadowColor: 'rgba(0,0,0,0.85)', textShadowRadius: 6, textShadowOffset: { width: 0, height: 1 } },
   step: { flex: 1, minWidth: 0, alignItems: 'center' },
   stepTop: { alignItems: 'center', gap: 4, paddingHorizontal: 2, paddingBottom: space.sm },
   // A metal frame: the gradient shows in the padding around the portrait.
   ring: { padding: 4 },
   pedestal: { alignSelf: 'stretch', borderTopLeftRadius: radius.sm, borderTopRightRadius: radius.sm, alignItems: 'center' },
   narrow: { alignSelf: 'center', width: '72%', maxWidth: 130 },
-  pill: { backgroundColor: 'rgba(0,0,0,0.6)', borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 },
-  blob: { position: 'absolute', top: -6, left: '18%', right: '18%', height: 12, borderRadius: 999, backgroundColor: 'rgba(0,0,0,0.5)', filter: 'blur(5px)' },
+  pill: { backgroundColor: 'rgba(0,0,0,0.78)', borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 },
+  blob: { position: 'absolute', top: -11, left: '27%', right: '27%', height: 22, borderRadius: 999, backgroundColor: 'rgba(0,0,0,0.5)', filter: 'blur(5px)' },
   pedestalText: { ...type.title, ...onMetalText, fontSize: 30 },
   pair: { flexDirection: 'row', gap: space.sm, flexWrap: 'wrap' },
   // 150px basis: two cards side by side from ~330px, stacked on 320px phones.

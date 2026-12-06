@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- The podium pillars run straight down and stand closer together, the shadow under each name is round, and names and amounts have a thin dark outline so they read over the metal (web).
 - The podium photos and names now stand on top of the pillars with a soft shadow, and the change sits in a small dark pill above each pillar's centre (web).
 - The Projects rocket flies in from and out to the right edge of the screen when you change pages (web).
 - On phones the Projects pillars fade out before the news below them, and the rocket is a little smaller (web).
