@@ -1,0 +1,43 @@
+name: Deploy backend
+
+# Manual backend deploy. Migrations here were always applied one file at a time (db query --file), so the remote
+# migration history is incomplete and `db push` would re-run old files; this applies only the files you name.
+on:
+  workflow_dispatch:
+    inputs:
+      migrations:
+        description: Migration files to apply, in order (names in supabase/migrations, space separated)
+        default: 20261206000000_free_chat.sql 20261206000100_scenario_reports.sql 20261206000200_portraits.sql
+      functions:
+        description: Edge Functions to deploy (space separated, empty = none)
+        default: chat delete-account scenarios
+
+permissions:
+  contents: read
+
+concurrency: backend
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      REF: qucpeyrbzyfqtmxhmezr
+      MIGRATIONS: ${{ inputs.migrations }}
+      FUNCTIONS: ${{ inputs.functions }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the token is set
+        run: '[ -n "$SUPABASE_ACCESS_TOKEN" ] || { echo "::error::Add the SUPABASE_ACCESS_TOKEN repository secret."; exit 1; }'
+      - name: Apply migrations
+        run: |
+          for m in $MIGRATIONS; do
+            f="supabase/migrations/$m"
+            [ -f "$f" ] || { echo "::error::No such migration: $m"; exit 1; }
+            echo "::group::$m"
+            npx --yes supabase@latest db query --remote="$REF" --yes --file "$f"
+            echo "::endgroup::"
+          done
+      - name: Deploy functions
+        if: inputs.functions != ''
+        run: npx --yes supabase@latest functions deploy $FUNCTIONS --project-ref "$REF" --use-api --yes
