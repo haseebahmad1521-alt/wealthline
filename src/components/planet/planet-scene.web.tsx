@@ -12,6 +12,7 @@ import { ANGLES, scene as sceneState, zoomFactor } from '@/lib/scene';
 import { greenwichSiderealDeg, latLngToUnit, subsolarPoint } from '@/lib/sun';
 import { TIERS, maxTier as maxTierFor, nextStep, startTier as startTierFor, type Tier } from '@/lib/texture-tier';
 import { color } from '@/theme';
+import { createPillars } from './pillars';
 import { createRocket } from './rocket';
 import { atmosphereFragment, fxaaFragment, earthFragment, quadVertex, screenVertex, skyFragment, starFragment, starVertex, sunFragment, worldVertex } from './planet-shaders';
 
@@ -270,6 +271,8 @@ export function PlanetScene() {
     // Projects' rocket hangs in camera space, so the camera joins the scene graph.
     const rocket = createRocket();
     camera.add(rocket.group);
+    const pillars = createPillars(renderer);
+    camera.add(pillars.group);
     scene.add(camera);
     // Development only: lets the browser console inspect the scene.
     if (__DEV__) (window as unknown as { __planet: object }).__planet = { renderer, scene, camera, earth, sky, atmosphere, sunQuad, state: sceneState };
@@ -609,6 +612,7 @@ export function PlanetScene() {
       rocketLight.mu = tmp.copy(camera.position).normalize().dot(sunDir);
       rocketLight.alt = e;
       rocket.update(dt, now, rocketMix, camera.aspect, FOV, sunView.copy(sunDir).transformDirection(camera.matrixWorldInverse), reduce, rocketLight);
+      pillars.update(camera, viewport, sceneState.podium, sunView, (1 - mw) * (1 - v) * (1 - rk));
 
       // Finer sphere only when Earth's radius on screen passes ~520 px.
       const rPx = ((viewport.h / 2) * Math.tan(Math.asin(Math.min(1 / camera.position.length(), 1)))) / tanHalf;
@@ -705,6 +709,8 @@ export function PlanetScene() {
       el.style.filter = el.style.transform = el.style.transition = '';
       camera.remove(rocket.group);
       rocket.dispose();
+      camera.remove(pillars.group);
+      pillars.dispose();
       if (still) clearInterval(still);
       window.removeEventListener('resize', resize);
       document.removeEventListener('visibilitychange', onVisible);

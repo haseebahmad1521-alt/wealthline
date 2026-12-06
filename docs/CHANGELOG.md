@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- The Rankings podium is now three metal pillars in the space scene, running down to the planet (web).
 - Source and photo links open in the phone's own browser.
 
 - The chat panel and the app no longer slide up and show a blurred band at the bottom when a text field is focused.

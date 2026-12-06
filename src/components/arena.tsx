@@ -14,6 +14,7 @@ import type { Person } from '@/lib/data';
 import { formatDate } from '@/lib/format';
 import { overtakeChance, passText, type Covariance } from '@/lib/races';
 import { weekEnd } from '@/lib/why';
+import { scene } from '@/lib/scene';
 import { useWorld } from '@/lib/world';
 import { color, radius, space, type } from '@/theme';
 
@@ -76,10 +77,9 @@ export function RankMove({ places, compact }: { places: number | undefined; comp
   );
 }
 
-// How far the pillars run on below their numbers before they have faded out.
+// How far the pillars run on below their numbers before they have faded out (native; the web draws them in 3D).
 const RUN = 150;
-const fadeMask = `linear-gradient(to bottom, #000 0, #000 calc(100% - ${RUN + 20}px), transparent 100%)`;
-const fade = Platform.OS === 'web' ? ({ maskImage: fadeMask, WebkitMaskImage: fadeMask } as object) : {};
+const web = Platform.OS === 'web';
 
 function Step({ person, place, height, i }: { person: Person; place: number; height: number; i: number }) {
   const money = useMoney();
@@ -98,8 +98,9 @@ function Step({ person, place, height, i }: { person: Person; place: number; hei
           {person.net_worth_usd != null && <Text style={[type.number, { color: color.text, fontSize: place === 1 ? 18 : 15 }]}>{money.format(person.net_worth_usd)}</Text>}
           {delta === 0 ? <Caption>No change</Caption> : delta != null ? <Change delta={delta} base={person.prev_net_worth_usd!} size={12} compact /> : null}
         </Rise>
-        {/* The pillars run on down towards the planet and fade out (web; native ends them cleanly). */}
-        <Rise i={i} from={height} style={[styles.pedestal, metal(place), { height: height + RUN }, fade]}>
+        {/* Web: the planet scene draws this step as a 3D pillar running down to Earth; native ends it cleanly. */}
+        <Rise i={i} from={height} style={[styles.pedestal, web ? { height } : [metal(place), { height: height + RUN }]]}>
+          {web && <View ref={(el) => void (scene.podium[place - 1] = el as unknown as HTMLElement | null)} style={StyleSheet.absoluteFill} pointerEvents="none" />}
           <Text style={[styles.pedestalText, { lineHeight: height }]}>{place}</Text>
         </Rise>
       </Pressable>

@@ -1,0 +1,110 @@
+// Rankings podium in 3D (owner, Dec 6, 2026): gold, silver and bronze pillars drawn in the planet scene. Each pillar's
+// top sits exactly under its podium step on the page (read from the page every frame, so it scrolls and rises with
+// it) and the pillar runs on toward Earth's centre, fading into the atmosphere. Presentation only: none of this is data.
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+
+import { MEDAL } from '@/components/arena';
+
+// How far in front of the camera the pillar tops hang, as a share of the way down to Earth's surface. Smaller values
+// make the pillars taper harder towards the planet.
+const NEAR = 0.4;
+// Pillar depth front to back, as a share of its width.
+const DEPTH = 0.1;
+// Vertex rows along the length, so the fade can hold full strength near the top.
+const ROWS = 12;
+
+export type Pillars = {
+  group: THREE.Group;
+  /** `els[i]` is the page element under place i + 1 (or null); `show` 0…1 fades the pillars out with other views. */
+  update(camera: THREE.PerspectiveCamera, viewport: { w: number; h: number }, els: readonly (HTMLElement | null)[], sunDirView: THREE.Vector3, show: number): void;
+  dispose(): void;
+};
+
+export function createPillars(renderer: THREE.WebGLRenderer): Pillars {
+  const group = new THREE.Group();
+  // A soft studio reflection, so the metal reads as metal on the night side too; the real sun adds its highlight.
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const env = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  pmrem.dispose();
+  const sun = new THREE.DirectionalLight(0xfff4e6, 1.6);
+  group.add(sun, sun.target);
+
+  // A unit box, top face at y = 0, running down to y = −1. Full strength near the top, fading out on the way down to the surface.
+  const geo = new THREE.BoxGeometry(1, 1, 1, 1, ROWS, 1);
+  geo.translate(0, -0.5, 0);
+  const ys = geo.getAttribute('position');
+  const rgba = new Float32Array(ys.count * 4);
+  for (let i = 0; i < ys.count; i++) {
+    const t = Math.min(Math.max((-ys.getY(i) - 0.1) / 0.9, 0), 1);
+    rgba.set([1, 1, 1, 1 - t * t * (3 - 2 * t)], i * 4);
+  }
+  geo.setAttribute('color', new THREE.BufferAttribute(rgba, 4));
+
+  const meshes = MEDAL.map((tone) => {
+    const m = new THREE.Mesh(
+      geo,
+      new THREE.MeshStandardMaterial({ color: tone, metalness: 0.75, roughness: 0.28, envMap: env, envMapIntensity: 1.6, vertexColors: true, transparent: true }),
+    );
+    m.frustumCulled = false;
+    m.visible = false;
+    group.add(m);
+    return m;
+  });
+
+  const earth = new THREE.Vector3();
+  const a = new THREE.Vector3();
+  const x = new THREE.Vector3();
+  const up = new THREE.Vector3();
+  const z = new THREE.Vector3();
+  const left = new THREE.Vector3();
+  const right = new THREE.Vector3();
+  const basis = new THREE.Matrix4();
+  const toCam = (px: number, py: number, depth: number, out: THREE.Vector3, vp: { w: number; h: number }, cam: THREE.PerspectiveCamera) => {
+    out.set((px / vp.w) * 2 - 1, 1 - (py / vp.h) * 2, 0.5).applyMatrix4(cam.projectionMatrixInverse);
+    return out.multiplyScalar(depth / -out.z);
+  };
+
+  function update(camera: THREE.PerspectiveCamera, vp: { w: number; h: number }, els: readonly (HTMLElement | null)[], sunDirView: THREE.Vector3, show: number) {
+    // Earth's centre in camera space: the pillars all point at it.
+    earth.set(0, 0, 0).applyMatrix4(camera.matrixWorldInverse);
+    const toSurface = earth.length() - 1;
+    a.copy(earth).normalize();
+    const depth = Math.max(toSurface * NEAR, 0.02);
+    // Long enough to reach the planet's surface, where the fade ends.
+    const length = toSurface - depth;
+    sun.position.copy(sunDirView);
+    sun.target.position.set(0, 0, 0);
+    meshes.forEach((mesh, i) => {
+      const r = show > 0.01 ? els[i]?.getBoundingClientRect() : undefined;
+      if (!r || r.width < 1 || r.bottom < -vp.h || r.top > vp.h * 2) {
+        mesh.visible = false;
+        return;
+      }
+      mesh.visible = true;
+      (mesh.material as THREE.MeshStandardMaterial).opacity = show;
+      toCam(r.left, r.top, depth, left, vp, camera);
+      toCam(r.right, r.top, depth, right, vp, camera);
+      const width = left.distanceTo(right);
+      // Up the pillar = away from Earth; across = the screen's x, squared off against it; front = towards the camera.
+      x.set(1, 0, 0).addScaledVector(a, -a.x).normalize();
+      up.copy(a).negate();
+      z.crossVectors(x, up);
+      basis.makeBasis(x, up, z);
+      mesh.quaternion.setFromRotationMatrix(basis);
+      mesh.scale.set(width, length, width * DEPTH);
+      // The top's back edge lines up with the step's top edge on the page, so the top face never covers the text above.
+      mesh.position.copy(left).add(right).multiplyScalar(0.5).addScaledVector(z, (width * DEPTH) / 2);
+    });
+  }
+
+  return {
+    group,
+    update,
+    dispose() {
+      geo.dispose();
+      meshes.forEach((m) => (m.material as THREE.Material).dispose());
+      env.dispose();
+    },
+  };
+}

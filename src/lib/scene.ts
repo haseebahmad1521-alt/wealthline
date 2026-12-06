@@ -56,6 +56,8 @@ type SceneState = {
   /** The same for any point in Earth-radius units (`latLngToUnit` axes), e.g. above the surface. `facing` < 0 when
    * Earth hides it, fading through 0 at the limb. */
   projectPoint: ((x: number, y: number, z: number) => Projected) | null;
+  /** Web: the Rankings podium's steps (index 0 = first place); the planet scene draws 3D pillars under them. */
+  podium: (HTMLElement | null)[];
   /** Ask for a frame now (the loop pauses under reduced motion); set by the planet scene. */
   invalidate: (() => void) | null;
 };
@@ -74,6 +76,7 @@ export const scene: SceneState = {
   fillsVersion: 0,
   project: null,
   projectPoint: null,
+  podium: [],
   invalidate: null,
 };
 
@@ -118,4 +121,6 @@ export function reportScroll(y: number, max: number, viewport: number, now = per
   if (dt > 0 && viewport > 0) scene.velocity = (y - last.y) / viewport / Math.min(Math.max(dt, 1 / 60), 0.5);
   last = { y, t: now };
   scene.progress = progress;
+  // Under reduced motion the planet only redraws on request; the 3D podium has to follow the page.
+  scene.invalidate?.();
 }
