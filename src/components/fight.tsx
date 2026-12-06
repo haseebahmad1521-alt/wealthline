@@ -3,11 +3,12 @@
 // lands a hit; leftover abilities end in one super attack. Every hit, health bar and the winner come from the card;
 // the motion is presentation, never data. With reduced motion there is no animation, only the rounds in words.
 import { useEffect, useRef, useState, useMemo } from 'react';
+import Svg, { Path } from 'react-native-svg';
 import { AccessibilityInfo, Animated, Easing, Platform, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 
 import { Body, Button, Caption, Heading, Icon, Portrait, Surface, icons } from '@/components/ui';
 import { useMoney } from '@/lib/currency';
-import { lastName, type FightCard, type FightKind, type FightMetricKey, type FightSide, type FightSuper, type FightRound } from '@/lib/versus';
+import { fightSummary, lastName, type FightCard, type FightKind, type FightMetricKey, type FightSide, type FightSuper, type FightRound } from '@/lib/versus';
 import type { SimPerson } from '@/lib/simulate';
 import { color, font, radius, space, type } from '@/theme';
 
@@ -70,7 +71,7 @@ export function Fight({ a, b, card, top }: { a: SimPerson; b: SimPerson; card: F
   const steps = useMemo(() => stepsOf(card), [card]);
   const hp = useMemo(() => healthAfter(card, steps), [card, steps]);
   return (
-    <ScrollView style={styles.fill} contentContainerStyle={[styles.cards, { paddingTop: top + space.sm, paddingBottom: space.xl }]}>
+    <ScrollView style={styles.fill} contentContainerStyle={[styles.cards, { paddingTop: top + space.sm, paddingBottom: space.xl, overflow: 'hidden' }]}>
       {reduce ? (
         steps.map((s, i) => (
           <View key={i} style={styles.section}>
@@ -310,11 +311,15 @@ function Arena({ a, b, card, steps, hp }: { a: SimPerson; b: SimPerson; card: Fi
           />
           <View style={[styles.ring, { borderColor: RING[s], width: P + 6, height: P + 6, borderRadius: (P + 6) / 2 }]}>
             <Portrait uri={person.portrait_url ?? null} name={person.name} size={P} />
+            {/* The loser fades to black and white: a grey layer in saturation blend takes the colour out. */}
+            {loser === s && (
+              <Animated.View pointerEvents="none" style={[styles.mono, { width: P, height: P, borderRadius: P / 2, opacity: phase === 'done' ? 1 : v.stars }]} />
+            )}
           </View>
           {loser === s && <Stars opacity={v.stars} orbit={v.orbit} size={P} />}
         </View>
         <View style={styles.tag}>
-          {won && <Icon name={icons.starFill} size={13} tint={STAR} />}
+          {won && <Star size={13} />}
           <Text style={[styles.tagText, { color: won ? color.text : color.textSecondary }]}>{won ? 'Winner' : out ? 'Knocked out' : phase === 'done' && loser === s ? 'Loses on points' : ' '}</Text>
         </View>
       </Animated.View>
@@ -421,26 +426,45 @@ function Arena({ a, b, card, steps, hp }: { a: SimPerson; b: SimPerson; card: Fi
   );
 }
 
-/** Dazed stars circling above a head. */
-function Stars({ opacity, orbit, size }: { opacity: Animated.Value; orbit: Animated.Value; size: number }) {
-  const R = size * 0.42;
-  const SAMPLES = 12;
-  const input = Array.from({ length: SAMPLES + 1 }, (_, j) => j / SAMPLES);
+/** A solid five-point star (the icon font draws it as an outline on the web). */
+function Star({ size, tint = STAR }: { size: number; tint?: string }) {
   return (
-    <Animated.View pointerEvents="none" style={[styles.stars, { opacity, top: -12, width: size, height: 24 }]}>
-      {[0, 1, 2, 3].map((i) => (
+    <Svg width={size} height={size} viewBox="0 0 24 24">
+      <Path d="M12 2.2l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z" fill={tint} stroke="#B8860B" strokeWidth={0.8} strokeLinejoin="round" />
+    </Svg>
+  );
+}
+
+// Fixed tilts, so the stars look scattered but stay the same every render.
+const TILT = [-18, 14, -6, 24, -26];
+
+/** Dazed stars circling above a head: bigger and brighter in front of it, smaller and dimmer behind. */
+function Stars({ opacity, orbit, size }: { opacity: Animated.Value; orbit: Animated.Value; size: number }) {
+  const R = size * 0.46;
+  const S = Math.round(Math.max(16, size * 0.2));
+  const SAMPLES = 16;
+  const input = Array.from({ length: SAMPLES + 1 }, (_, j) => j / SAMPLES);
+  const at = (i: number, f: (angle: number) => number) =>
+    orbit.interpolate({ inputRange: input, outputRange: input.map((p) => f(2 * Math.PI * (p + i / TILT.length))) });
+  return (
+    <Animated.View pointerEvents="none" style={[styles.stars, { opacity, top: -S, width: size, height: S * 2 }]}>
+      {TILT.map((tilt, i) => (
         <Animated.View
           key={i}
           style={{
             position: 'absolute',
-            left: size / 2 - 7,
-            top: 4,
+            left: size / 2 - S / 2,
+            top: S / 2,
+            // Front of the orbit (sin > 0) is nearer: larger and fully lit.
+            opacity: at(i, (t) => 0.55 + 0.45 * (Math.sin(t) + 1) / 2),
             transform: [
-              { translateX: orbit.interpolate({ inputRange: input, outputRange: input.map((p) => Math.cos(2 * Math.PI * (p + i / 4)) * R) }) },
-              { translateY: orbit.interpolate({ inputRange: input, outputRange: input.map((p) => Math.sin(2 * Math.PI * (p + i / 4)) * R * 0.3) }) },
+              { translateX: at(i, (t) => Math.cos(t) * R) },
+              { translateY: at(i, (t) => Math.sin(t) * R * 0.28) },
+              { scale: at(i, (t) => 0.65 + 0.6 * (Math.sin(t) + 1) / 2) },
+              { rotate: `${tilt}deg` },
             ],
           }}>
-          <Icon name={icons.starFill} size={14} tint={STAR} />
+          <Star size={S} />
         </Animated.View>
       ))}
     </Animated.View>
@@ -525,18 +549,14 @@ function StepCard({ step, a, b, card, health, reduce }: { step: Step; a: SimPers
     );
   }
   const winner = card.winner === 'a' ? a : card.winner === 'b' ? b : null;
-  const lostTo = card.winner === 'a' ? B : A;
   const headline = winner ? `${winner.name} wins.` : 'A draw.';
-  const detail = winner
-    ? card.knockout
-      ? `${lostTo} runs out of health and is knocked out. ${winner.name} finishes on ${Math.round(card.winner === 'a' ? card.healthA : card.healthB)} health.`
-      : `${lostTo} is out on points: ${A} finishes on ${Math.round(card.healthA)} health, ${B} on ${Math.round(card.healthB)}.`
-    : `Nothing separates them: ${A} and ${B} both finish on ${Math.round(card.healthA)} health.`;
+  const detail = fightSummary(card, A, B);
   return (
     <Surface style={styles.card}>
       <View accessible accessibilityLabel={`${headline} ${detail}`} style={{ gap: space.sm }}>
         <View style={styles.winRow}>
-          {winner && <Icon name={icons.starFill} size={20} tint={STAR} />}
+          {/* Heading level 2 carries a top margin; the star takes the same so both centre on the text. */}
+          {winner && <View style={{ marginTop: space.md }}><Star size={22} /></View>}
           <Heading level={2}>{headline}</Heading>
         </View>
         <Body>{detail}</Body>
@@ -606,6 +626,7 @@ const styles = StyleSheet.create({
   hpTrack: { height: 12, borderRadius: 6, borderWidth: 1.5, borderColor: color.text, backgroundColor: color.fill, overflow: 'hidden' },
   hpFill: { height: '100%', backgroundColor: color.gain, transformOrigin: 'left center' },
   ring: { borderWidth: 3, alignItems: 'center', justifyContent: 'center' },
+  mono: { position: 'absolute', backgroundColor: '#808080', mixBlendMode: 'saturation' },
   stars: { position: 'absolute', left: 0 },
   tag: { flexDirection: 'row', alignItems: 'center', gap: 3, height: 18 },
   tagText: { ...type.caption, ...lift, fontFamily: font.semibold },
@@ -617,7 +638,7 @@ const styles = StyleSheet.create({
   colWin: { borderColor: color.gain },
   colName: { ...type.caption, color: color.textSecondary, fontFamily: font.semibold },
   level: { ...type.title, color: color.text },
-  winRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  winRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   faces: { flexDirection: 'row', justifyContent: 'space-around', paddingTop: space.sm },
   face: { alignItems: 'center', gap: space.xs },
 });

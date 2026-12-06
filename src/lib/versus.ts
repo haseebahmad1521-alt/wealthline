@@ -305,3 +305,32 @@ export function fightCard(a: SimEmpire, b: SimEmpire, all: SimEmpire[]): FightCa
   const winner: FightSide | null = healthA === healthB ? null : healthA > healthB ? 'a' : 'b';
   return { rounds, supers, chunk, healthA, healthB, winner, knockout: winner != null && (winner === 'a' ? healthB : healthA) === 0 };
 }
+
+const listOf = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
+
+/** The end of a fight in plain words: which recorded abilities won it, what the loser still took, and how it ended. */
+export function fightSummary(card: FightCard, nameA: string, nameB: string): string {
+  const name = (s: FightSide) => (s === 'a' ? nameA : nameB);
+  const won = (s: FightSide) => card.rounds.filter((r) => r.hit === s).map((r) => r.label.toLowerCase());
+  const supers = (s: FightSide) => card.supers.filter((x) => x.by === s).flatMap((x) => x.abilities.map((y) => y.label.toLowerCase()));
+  if (!card.winner) {
+    const even = won('a').length;
+    return even
+      ? `They split the rounds: ${nameA} took ${listOf(won('a'))}, ${nameB} took ${listOf(won('b'))}. Both finish on ${Math.round(card.healthA)} health.`
+      : `Their recorded abilities sit at the same levels, so nobody lands a hit. Both finish on ${Math.round(card.healthA)} health.`;
+  }
+  const w = card.winner;
+  const l: FightSide = w === 'a' ? 'b' : 'a';
+  const [W, L] = [name(w), name(l)];
+  const parts: string[] = [];
+  const ww = won(w);
+  const lw = won(l);
+  if (ww.length) parts.push(`${W} wins on ${listOf(ww)}.`);
+  if (supers(w).length) parts.push(`${W}'s super attack comes from ${listOf(supers(w))}, which ${L} has no record of.`);
+  parts.push(lw.length ? `${L} only comes out ahead on ${listOf(lw)}.` : `${L} doesn't win a single round.`);
+  if (supers(l).length) parts.push(`${L}'s own super attack, from ${listOf(supers(l))}, isn't enough.`);
+  const hw = Math.round(w === 'a' ? card.healthA : card.healthB);
+  const hl = Math.round(l === 'a' ? card.healthA : card.healthB);
+  parts.push(card.knockout ? `${L} is knocked out, and ${W} finishes on ${hw} health.` : `${L} loses on points, ${hl} health to ${hw}.`);
+  return parts.join(' ');
+}

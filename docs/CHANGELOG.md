@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The Versus result now explains why the winner won; the loser turns black and white under solid, tilted dazed stars, and the fight page no longer scrolls into empty space.
 - Versus health bars are now slim and rounded, in each fighter's colour.
 - App Store screenshots for iPhone and iPad, and the store description now mentions free AI chat.
 - Public "What if" questions can be reported or hidden; three reports take one down for everyone.

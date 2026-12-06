@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { simEvents, simulate, type SimCountry, type SimEmpire } from './simulate.ts';
-import { abilitiesOf, battleground, callMatch, fightCard, levelOf, mainCompany, suggestedMatches, versusScenario, versusScore } from './versus.ts';
+import { abilitiesOf, battleground, callMatch, fightCard, fightSummary, levelOf, mainCompany, suggestedMatches, versusScenario, versusScore } from './versus.ts';
 
 const countries: SimCountry[] = [{ iso2: 'US', gdp_usd: 30, region: 'NAC' }, { iso2: 'IN', gdp_usd: 4, region: 'SAS' }];
 const co = (id: string, regions: { region: string; country: string | null; revenue_usd: number }[]) => ({ id, name: id, sector: null, listed: true, regions });
@@ -118,6 +118,10 @@ test('shared abilities fight one to one, leftovers become a super attack, and th
   assert.equal(card.knockout, true);
   // Health only falls, and each round records it.
   assert.ok(card.rounds.every((r, i) => i === 0 || r.healthB <= card.rounds[i - 1].healthB));
+  assert.equal(
+    fightSummary(card, 'Big', 'Mid'),
+    "Big wins on global reach, operating margin, revenue, operating profit and net worth. Big's super attack comes from biggest stake, which Mid has no record of. Mid doesn't win a single round. Mid is knocked out, and Big finishes on 100 health.",
+  );
 });
 
 test('a fight with nothing to separate the two is a draw', () => {
