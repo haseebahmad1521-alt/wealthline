@@ -14,7 +14,7 @@ const NEAR = 0.4;
 const FADE = [0.08, 0.65];
 // Longest pillar, in pillar widths: from the low Projects (rocket) camera the run to Earth is far longer, and the pillars
 // would cross the sections below.
-const MAX_RUN = 6;
+const MAX_RUN = 4;
 // Vertex rows along the length, so the fade can hold full strength near the top.
 const ROWS = 12;
 // Segments round the cylinder: enough for a smooth rim on a wide desktop pillar.

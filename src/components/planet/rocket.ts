@@ -293,7 +293,7 @@ export function createRocket(): Rocket {
     const hw = hh * aspect;
     // Top right, where the Projects page has room beside its title (owner, Dec 6: the podium pillars hid it lower down);
     // a little smaller where the screen is narrow, so it never crowds a phone.
-    const L = Math.min(hh * 0.42, hw * 0.7);
+    const L = Math.min(hh * 0.42, hw * 0.5);
     const eased = mix * mix * (3 - 2 * mix);
     // Flies in from below-right along its own heading.
     const away = (1 - eased) * L * 1.6;

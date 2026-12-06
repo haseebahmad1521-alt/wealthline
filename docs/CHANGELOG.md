@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- On phones the Projects pillars fade out before the news below them, and the rocket is a little smaller (web).
 - The podium numbers are printed on the curved front of each pillar, the pillars stand taller, and on desktop the Rankings pillars stand closer together with bigger photos (web).
 - The podium pillars reach further down towards Earth, and the Projects rocket flies in the free top-right corner (web).
 - The podium pillars are now round metal columns with a circular top (web).
