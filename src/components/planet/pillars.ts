@@ -11,6 +11,9 @@ import { MEDAL } from '@/components/arena';
 const NEAR = 0.4;
 // Pillar depth front to back, as a share of its width.
 const DEPTH = 0.3;
+// Where the fade starts and ends, as shares of the length: gone well before the page's next section, so text there
+// stays readable on phones (owner, Dec 6).
+const FADE = [0.02, 0.3];
 // Vertex rows along the length, so the fade can hold full strength near the top.
 const ROWS = 12;
 
@@ -36,7 +39,7 @@ export function createPillars(renderer: THREE.WebGLRenderer): Pillars {
   const ys = geo.getAttribute('position');
   const rgba = new Float32Array(ys.count * 4);
   for (let i = 0; i < ys.count; i++) {
-    const t = Math.min(Math.max((-ys.getY(i) - 0.1) / 0.9, 0), 1);
+    const t = Math.min(Math.max((-ys.getY(i) - FADE[0]) / (FADE[1] - FADE[0]), 0), 1);
     rgba.set([1, 1, 1, 1 - t * t * (3 - 2 * t)], i * 4);
   }
   geo.setAttribute('color', new THREE.BufferAttribute(rgba, 4));
