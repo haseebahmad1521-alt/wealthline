@@ -1,10 +1,11 @@
-import * as Crypto from 'expo-crypto';
+import 'react-native-get-random-values';
 import * as WebBrowser from 'expo-web-browser';
 import { Platform } from 'react-native';
 
 import { takeActivation, takeOAuthReturn } from './activation';
 import { getItem, setItem } from './device-store';
 import { db } from './supabase';
+import { uuid } from './uuid';
 
 // shortcut: Google and Apple use the browser OAuth flow on every platform; native Sign in with Apple
 // (expo-apple-authentication + signInWithIdToken) is needed before App Store review.
@@ -14,7 +15,7 @@ export { passwordRules, type PasswordRule } from './password-rules';
 export async function deviceId(): Promise<string> {
   const existing = await getItem('wl.device_id');
   if (existing) return existing;
-  const id = Crypto.randomUUID();
+  const id = uuid();
   await setItem('wl.device_id', id);
   return id;
 }
