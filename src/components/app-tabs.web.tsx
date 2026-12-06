@@ -1,6 +1,5 @@
-import { Link, useGlobalSearchParams, usePathname } from 'expo-router';
-import { TabList, TabSlot, TabTrigger, Tabs, type TabTriggerSlotProps, type TabsDescriptor, type TabsSlotRenderOptions } from 'expo-router/ui';
-import { useEffect, useState, type ComponentRef, type Ref } from 'react';
+import { TabRouter, createNavigatorFactory, useNavigationBuilder, type DefaultNavigatorOptions, type EventMapBase, type ParamListBase, type TabNavigationState } from '@react-navigation/native';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   Image,
   Pressable,
@@ -21,6 +20,11 @@ import { useChromeHidden } from '@/lib/scene';
 import type { SearchContext } from '@/lib/search';
 import { useAuth } from '@/lib/data';
 import { rememberTab } from '@/lib/last-tab';
+import { Link, useLocation, usePathname } from '@/lib/nav';
+import Rankings from '@/app/(tabs)/index';
+import Projects from '@/app/(tabs)/projects';
+import Watchlist from '@/app/(tabs)/watchlist';
+import World from '@/app/(tabs)/world';
 import { color, contentWidth, desktopBreakpoint, font, glass, radius, scrim, space, type } from '@/theme';
 
 const tabs: { name: string; href: '/' | '/world' | '/projects' | '/watchlist'; label: string; icon: IconName; search: SearchContext }[] = [
@@ -73,14 +77,18 @@ export function TopNav() {
 }
 
 // Web: top navigation on desktop, bottom tab bar on phones.
-export default function AppTabs() {
+function WebTabs(props: DefaultNavigatorOptions<ParamListBase, string | undefined, TabNavigationState<ParamListBase>, object, EventMapBase, unknown>) {
+  const { state, navigation, descriptors, NavigationContent } = useNavigationBuilder(TabRouter, props);
   const { width } = useWindowDimensions();
   const desktop = width >= desktopBreakpoint;
   const insets = useSafeAreaInsets();
-  const pathname = usePathname();
-  const params = useGlobalSearchParams();
+  const { pathname, query } = useLocation();
   const index = tabAt(pathname);
-  const current = Math.max(0, index);
+  const current = state.index;
+  const focused = state.routes[current].name;
+  // Tabs mount on first visit and then stay mounted.
+  const visited = useRef(new Set<string>()).current;
+  visited.add(state.routes[current].key);
   const search = tabs[index]?.search;
   // Phones: a round glass search button beside the floating bar (iOS 26 pattern, owner Nov 2, 2026). Opening it swaps
   // the bar for a field that rides above the keyboard; closing clears the search.
@@ -93,24 +101,17 @@ export default function AppTabs() {
   const barBottom = Math.max(insets.bottom, space.sm) + 4;
   const fieldBottom = keyboard > 0 ? keyboard + space.sm : barBottom;
   // Remember the tab (with its view, e.g. World's chosen person) for a Back that has no history to pop.
-  const query = new URLSearchParams(Object.entries(params).flatMap(([k, v]) => (typeof v === 'string' ? [[k, v]] : []))).toString();
   useEffect(() => {
     if (index >= 0) rememberTab(query ? `${pathname}?${query}` : pathname);
   }, [index, pathname, query]);
 
-  // On desktop the triggers stay mounted (Tabs needs them for routing) but hidden; TopNav is the visible bar.
-  // Phones: a floating rounded glass bar (owner, Nov 2, 2026) that slides away while you scroll down a page. The glass
-  // is styled on the TabList row itself: Tabs only finds triggers in a TabList that is its direct child.
+  // Phones: a floating rounded glass bar (owner, Nov 2, 2026) that slides away while you scroll down a page.
   const list = (
-    <TabList asChild>
       <View
         accessibilityRole="tablist"
         pointerEvents={hidden || searching ? 'none' : 'auto'}
         aria-hidden={!desktop && (hidden || searching)}
-        style={
-          desktop
-            ? styles.hidden
-            : StyleSheet.flatten([
+        style={StyleSheet.flatten([
                 styles.bottom,
                 {
                   bottom: barBottom,
@@ -120,21 +121,17 @@ export default function AppTabs() {
                   transform: hidden && !reduceMotion ? 'translate3d(0,140%,0)' : searching && !reduceMotion ? 'scale(0.96)' : 'translate3d(0,0,0)',
                   transition: reduceMotion ? 'opacity 120ms linear' : 'opacity 240ms ease, transform 320ms cubic-bezier(.2,.8,.2,1)',
                 } as unknown as ViewStyle,
-              ])
-        }>
+              ])}>
         {tabs.map((t) => (
-          <TabTrigger key={t.name} name={t.name} href={t.href} asChild>
-            <TabButton icon={t.icon} label={t.label} desktop={false} />
-          </TabTrigger>
+          <TabButton key={t.name} icon={t.icon} label={t.label} desktop={false} isFocused={focused === t.name} onPress={() => navigation.navigate(t.name)} />
         ))}
       </View>
-    </TabList>
   );
 
   return (
-    <Tabs style={styles.root}>
+    <NavigationContent>
+    <View style={styles.root}>
       {desktop && <TopNav />}
-      {desktop && list}
       {/* Phones: dark blurred fade under the floating bar, fading out with it. Before the bar, so the bar sits on top. */}
       {!desktop && (
         <View
@@ -143,7 +140,15 @@ export default function AppTabs() {
           style={[styles.bottomScrim, scrim('top') as object, { opacity: hidden ? 0 : 1, transition: 'opacity 240ms ease' } as object]}
         />
       )}
-      <TabSlot style={styles.slot} renderFn={(d, o) => <EasedScreen key={d.route.key} descriptor={d} options={o} current={current} />} />
+      <View style={styles.slot}>
+        {state.routes.map((r, i) =>
+          visited.has(r.key) ? (
+            <EasedScreen key={r.key} focused={i === current} index={i} current={current}>
+              {descriptors[r.key].render()}
+            </EasedScreen>
+          ) : null,
+        )}
+      </View>
       {!desktop && list}
       {!desktop && search && !searching && (
         <Pressable
@@ -184,7 +189,21 @@ export default function AppTabs() {
           />
         </>
       )}
-    </Tabs>
+    </View>
+    </NavigationContent>
+  );
+}
+
+const Tabs = createNavigatorFactory(WebTabs)();
+
+export default function AppTabs() {
+  return (
+    <Tabs.Navigator>
+      <Tabs.Screen name="index" component={Rankings} />
+      <Tabs.Screen name="world" component={World} />
+      <Tabs.Screen name="projects" component={Projects} />
+      <Tabs.Screen name="watchlist" component={Watchlist} />
+    </Tabs.Navigator>
   );
 }
 
@@ -196,9 +215,7 @@ const BUTTON = 64;
 const reduceMotion = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const EASE = 'cubic-bezier(.2,.8,.2,1)';
 
-function EasedScreen({ descriptor, options, current }: { descriptor: TabsDescriptor; options: TabsSlotRenderOptions; current: number }) {
-  const { isFocused, loaded, index } = options;
-  if (!loaded && !isFocused) return null;
+function EasedScreen({ focused: isFocused, index, current, children }: { focused: boolean; index: number; current: number; children: ReactNode }) {
   const shift = isFocused ? 0 : index < current ? -28 : 28;
   return (
     <View
@@ -218,7 +235,7 @@ function EasedScreen({ descriptor, options, current }: { descriptor: TabsDescrip
               : `opacity 260ms ease, transform 420ms ${EASE}, visibility 0s linear 420ms`,
         } as unknown as ViewStyle,
       ]}>
-      {descriptor.render()}
+      {children}
     </View>
   );
 }
@@ -228,19 +245,16 @@ function TabButton({
   label,
   desktop,
   isFocused,
-  ref,
-  ...props
-}: TabTriggerSlotProps & { icon: IconName; label: string; desktop: boolean; ref?: Ref<ComponentRef<typeof View>> }) {
+  onPress,
+}: { icon: IconName; label: string; desktop: boolean; isFocused: boolean; onPress: () => void }) {
   {
     const tint = isFocused ? (desktop ? color.text : color.action) : color.textSecondary;
     return (
       <Pressable
-        ref={ref}
-        {...props}
+        onPress={onPress}
         accessibilityRole="tab"
         accessibilityState={{ selected: isFocused }}
         style={desktop ? styles.topTabOuter : styles.bottomTabOuter}>
-        {/* Inner view carries state styling: TabTrigger asChild (Slot) drops function styles. */}
         {({ hovered, pressed }: PressableStateCallbackType & { hovered?: boolean }) => (
           <View
             style={[
@@ -261,7 +275,6 @@ function TabButton({
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: 'transparent' },
   slot: { flex: 1, position: 'relative' },
-  hidden: { display: 'none' },
   top: {
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: color.hairline,

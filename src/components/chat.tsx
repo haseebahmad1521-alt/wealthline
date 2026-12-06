@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router } from '@/lib/nav';
 import { useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import {
   Linking,

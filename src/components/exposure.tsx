@@ -1,6 +1,6 @@
 // Today's exposure on Rankings: who gains or loses most of their fortune if one of today's storylines happens. Exposure
 // to hypothetical events from the World model, never a forecast or advice; each row opens its storyline's film.
-import { router } from 'expo-router';
+import { router } from '@/lib/nav';
 import { useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 

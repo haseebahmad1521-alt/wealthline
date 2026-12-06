@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router } from '@/lib/nav';
 import { Pressable, Text, View } from 'react-native';
 
 import { PageSearch } from '@/components/page-search';

@@ -2,7 +2,7 @@
 // presentation only. Pauses on hover/focus and with a visible button (WCAG 2.2.2); reduced motion shows a static row
 // you scroll sideways. It floats as a frosted pill over the top of the page; put <TickerSpace /> first in the page
 // so content starts below it and scrolls underneath.
-import { router } from 'expo-router';
+import { router } from '@/lib/nav';
 import { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, Easing, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';

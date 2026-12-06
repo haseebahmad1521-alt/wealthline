@@ -1,4 +1,4 @@
-import { Link, useLocalSearchParams } from 'expo-router';
+import { Link, useLocalSearchParams } from '@/lib/nav';
 import { Fragment, useState } from 'react';
 import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 

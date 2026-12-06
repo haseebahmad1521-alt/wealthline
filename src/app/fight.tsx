@@ -1,5 +1,5 @@
-import { useLocalSearchParams } from 'expo-router';
-import { HeaderHeightContext } from 'expo-router/react-navigation';
+import { useLocalSearchParams } from '@/lib/nav';
+import { HeaderHeightContext } from '@/lib/nav';
 import { useContext, useMemo } from 'react';
 import { View } from 'react-native';
 

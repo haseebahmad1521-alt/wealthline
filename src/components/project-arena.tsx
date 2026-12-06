@@ -1,7 +1,7 @@
 // Projects page game layer (owner, Nov 2, 2026): a top-3 podium, headlines that name a project, and the recorded wealth
 // moves of the people building them. Everything comes from recorded rows via lib/projects.ts; a wealth move is the
 // owner's recorded change, never attributed to a project.
-import { Link } from 'expo-router';
+import { Link } from '@/lib/nav';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { metal, ON_METAL, Rise } from '@/components/arena';
@@ -103,7 +103,7 @@ export function BuilderMoves({ projects, byId }: { projects: Project[]; byId: Ma
   );
 }
 
-// Link asChild needs a flat style on its child (expo-router rejects style arrays there).
+// Link asChild needs a flat style on its child (kept flat from the expo-router days; harmless).
 const row = { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: space.md, paddingVertical: space.sm + 2, minHeight: 44 } as const;
 
 const styles = StyleSheet.create({

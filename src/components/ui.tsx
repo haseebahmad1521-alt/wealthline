@@ -1,5 +1,5 @@
-import { useFocusEffect } from 'expo-router';
-import { HeaderHeightContext } from 'expo-router/react-navigation';
+import { useFocusEffect } from '@/lib/nav';
+import { HeaderHeightContext } from '@/lib/nav';
 import { useCallback, useContext, useRef, useState, type ReactNode } from 'react';
 import {
   ActivityIndicator,

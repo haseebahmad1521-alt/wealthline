@@ -7,12 +7,22 @@ import { Inter_600SemiBold } from '@expo-google-fonts/inter/600SemiBold';
 import { Inter_700Bold } from '@expo-google-fonts/inter/700Bold';
 import { MaterialSymbols_400Regular } from '@expo-google-fonts/material-symbols/400Regular';
 import { useFonts } from 'expo-font';
-import { DarkTheme, Stack, ThemeProvider, router } from 'expo-router';
+import { DarkTheme, NavigationContainer } from '@react-navigation/native';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
 import { HeroUINativeProvider } from 'heroui-native';
 import { Platform, Pressable, StatusBar, Text, View, useWindowDimensions } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+
+import Account from '@/app/account';
+import Admin from '@/app/admin';
+import Compare from '@/app/compare';
+import FightScreen from '@/app/fight';
+import NotFound from '@/app/+not-found';
+import Profile from '@/app/person/[slug]';
+import TabsLayout from '@/app/(tabs)/_layout';
 
 import { TopNav } from '@/components/app-tabs';
 import { PlanetScene } from '@/components/planet/planet-scene';
@@ -21,6 +31,7 @@ import { ChatEngineStatus } from '@/components/chat-engine';
 import { CurrencyProvider } from '@/lib/currency';
 import { lastTab } from '@/lib/last-tab';
 import { DataProvider } from '@/lib/data';
+import { linking, navigationRef, router, syncLocation } from '@/lib/nav';
 import { useWarmup } from '@/lib/warmup';
 // Web: capture the browser's install prompt at start-up, before the Account screen exists.
 import '@/lib/install';
@@ -29,6 +40,8 @@ import '@/lib/activation';
 import { color, desktopBreakpoint, font, scrim } from '@/theme';
 
 void SplashScreen.preventAutoHideAsync();
+
+const Stack = createNativeStackNavigator();
 
 // Navigation paints its own background under screens; keep it clear so the planet shows through.
 const navTheme = {
@@ -48,16 +61,23 @@ export default function RootLayout() {
   if (!loaded && !error) return null;
 
   return (
+    <SafeAreaProvider>
     <GestureHandlerRootView style={{ flex: 1 }}>
     <HeroUINativeProvider>
     <DataProvider>
       <CurrencyProvider>
-      <ThemeProvider value={navTheme}>
+      <NavigationContainer
+        ref={navigationRef}
+        theme={navTheme}
+        linking={linking}
+        onReady={syncLocation}
+        onStateChange={syncLocation}
+        documentTitle={{ formatter: () => 'Wealthline' }}>
       <StatusBar barStyle="light-content" />
       <Warmup />
       {/* One planet behind every screen; screens and headers are transparent glass over it. */}
       <PlanetScene />
-      <Stack
+      <Stack.Navigator
         screenOptions={{
           contentStyle: { backgroundColor: 'transparent' },
           headerTintColor: color.action,
@@ -71,9 +91,10 @@ export default function RootLayout() {
           headerStyle: { backgroundColor: Platform.OS === 'android' ? 'rgba(4,6,11,0.86)' : 'transparent' },
           headerBackButtonDisplayMode: 'minimal',
         }}>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="tabs" component={TabsLayout} options={{ headerShown: false }} />
         <Stack.Screen
-          name="person/[slug]"
+          name="person"
+          component={Profile}
           options={{ title: '', headerLeft: (p) =>
             // Native keeps the system back button (and edge swipe); web has none, so it gets ours.
             Platform.OS === 'web' || !p.canGoBack ? <HeaderLink label={p.canGoBack || lastTab() !== '/' ? 'Back' : 'Rankings'} /> : undefined,
@@ -82,25 +103,29 @@ export default function RootLayout() {
         />
         <Stack.Screen
           name="account"
+          component={Account}
           options={{ presentation: 'modal', title: '', headerRight: () => <HeaderLink label="Done" />, ...topNav }}
         />
-        <Stack.Screen name="admin" options={{ title: 'Admin', ...topNav }} />
-        <Stack.Screen name="+not-found" options={{ title: 'Not found', ...topNav }} />
+        <Stack.Screen name="admin" component={Admin} options={{ title: 'Admin', ...topNav }} />
+        <Stack.Screen name="notFound" component={NotFound} options={{ title: 'Not found', ...topNav }} />
         <Stack.Screen
           name="fight"
+          component={FightScreen}
           options={{ presentation: 'modal', title: '', headerRight: () => <HeaderLink label="Done" />, ...topNav }}
         />
         <Stack.Screen
           name="compare"
+          component={Compare}
           options={{ presentation: 'modal', title: '', headerRight: () => <HeaderLink label="Done" />, ...topNav }}
         />
-      </Stack>
+      </Stack.Navigator>
       <ChatEngineStatus />
-      </ThemeProvider>
+      </NavigationContainer>
       </CurrencyProvider>
     </DataProvider>
     </HeroUINativeProvider>
     </GestureHandlerRootView>
+    </SafeAreaProvider>
   );
 }
 
@@ -120,7 +145,7 @@ function HeaderLink({ label }: { label: string }) {
     <Pressable
       accessibilityRole="button"
       hitSlop={10}
-      onPress={() => (router.canGoBack() ? router.back() : router.replace(lastTab() as '/'))}
+      onPress={() => (router.canGoBack() ? router.back() : router.replace(lastTab()))}
       style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 8, marginHorizontal: 8 }}>
       <Text style={{ fontFamily: font.semibold, fontSize: 17, color: color.action }}>{label}</Text>
     </Pressable>

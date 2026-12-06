@@ -1,6 +1,6 @@
 // "Why it moved": the week's biggest share-price moves among tracked people's companies (Rankings), and a profile's
 // own companies (profile, above the news), each split into what market forces explain and what was the company's own.
-import { router } from 'expo-router';
+import { router } from '@/lib/nav';
 import { useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 

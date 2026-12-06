@@ -1,4 +1,4 @@
-import { Link } from 'expo-router';
+import { Link } from '@/lib/nav';
 import { Fragment, useDeferredValue } from 'react';
 import { Pressable, StyleSheet, Text, View, useWindowDimensions, type PressableStateCallbackType } from 'react-native';
 

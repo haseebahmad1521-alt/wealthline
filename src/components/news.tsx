@@ -1,4 +1,4 @@
-import { Link } from 'expo-router';
+import { Link } from '@/lib/nav';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { Linking, AccessibilityInfo, Animated, Easing, Modal, Pressable, StyleSheet, Text, View, useWindowDimensions, type HostInstance } from 'react-native';
 

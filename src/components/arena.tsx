@@ -1,6 +1,6 @@
 // Game-like Rankings pieces (owner's direction, Nov 1, 2026): podium, the day's movers, closest races, overtakes and
 // rank-move badges. All numbers come from recorded values via lib/arena.ts; motion is entrance only, never data.
-import { Link } from 'expo-router';
+import { Link } from '@/lib/nav';
 import { Chip } from 'heroui-native';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AccessibilityInfo, Animated, Easing, Platform, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
