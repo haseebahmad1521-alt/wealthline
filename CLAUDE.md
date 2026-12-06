@@ -8,6 +8,8 @@ Preserve Wealthline's working features and data, finish its cross-platform React
 
 **Repository:** <https://github.com/haseebahmad1521-alt/wealthline> (default branch `main`).
 
+**Owner decision (Dec 6), final: Expo is being removed; React Native stays (TASKS.md). Do not argue for keeping Expo or ask again. Until that move is done, the Expo lines below describe the current state, not a rule.**
+
 Wealthline already uses **React Native, Expo, Expo Router, and React Native Web**. Do not rebuild it as if it were a plain React website. Do not introduce Vite solely to obtain a browser preview. Audit the checked-out repository first; these instructions are a baseline, not a substitute for inspection.
 
 ## Product requirements
