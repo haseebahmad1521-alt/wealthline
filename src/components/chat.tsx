@@ -22,9 +22,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AiAvatar } from '@/components/ai-avatar';
 import { StatusBubble } from '@/components/status-bubble';
 import { Button, Icon, PortraitZoom, icons, minTouch } from '@/components/ui';
-import { FREE_MESSAGES, useChat, useChatAccess, useFreeLeft, useStatusInterest, type ChatMessage } from '@/lib/chat';
+import { FREE_MESSAGES, devicePrompt, useChat, useChatAccess, useFreeLeft, useStatusInterest, type ChatMessage } from '@/lib/chat';
 import { useAuth, type Person } from '@/lib/data';
 import { formatDate, formatTime } from '@/lib/format';
+import { onDevice } from '@/lib/on-device';
 import { useKeyboardInset } from '@/lib/keyboard';
 import { greeting, memberName, statusOpener, type Opener } from '@/lib/opener';
 import { portraitAt } from '@/lib/portrait';
@@ -250,8 +251,11 @@ function Thread({
   opener: Opener | null;
   input: React.RefObject<ComponentRef<typeof TextInput> | null>;
 }) {
-  const chat = useChat(person.id, person.slug, true);
+  // After the free messages, the web app can carry on with a small model on this device.
+  const [device, setDevice] = useState(false);
+  const chat = useChat(person.id, person.slug, true, device ? devicePrompt(person) : undefined);
   const freeLeft = useFreeLeft();
+  const usedUp = freeLeft === 0 && !device;
   // The opener sits after the earlier history and before what's said in this sitting.
   const [openedAt] = useState(() => new Date().toISOString());
   const [draft, setDraft] = useState('');
@@ -260,7 +264,7 @@ function Thread({
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
 
   const send = async (text = draft) => {
-    if (!text.trim() || chat.sending || paused || chat.onHold || freeLeft === 0) return;
+    if (!text.trim() || chat.sending || paused || chat.onHold || usedUp) return;
     setDraft('');
     // Until they've answered in this sitting, the reply model is told what the chat opened with.
     const answered = chat.messages.some((m) => m.role === 'assistant' && m.created_at > openedAt);
@@ -284,7 +288,7 @@ function Thread({
     <>
       <Text style={styles.note}>
         An AI simulation built from {first(person)}’s public words and recent news. It isn’t {first(person)}, and it can be wrong.
-        {freeLeft ? ` ${freeLeft} of ${FREE_MESSAGES} free messages left.` : ''}
+        {device ? ' Now on this device: simpler replies, kept only until you close the chat.' : freeLeft ? ` ${freeLeft} of ${FREE_MESSAGES} free messages left.` : ''}
       </Text>
       <ScrollView
         ref={scroll}
@@ -322,16 +326,26 @@ function Thread({
             ))}
           </View>
         )}
+        {chat.preparing !== null && (
+          <Text style={styles.inline} accessibilityLiveRegion="polite" aria-live="polite">
+            Getting the on-device AI ready, {chat.preparing}% downloaded. This happens only once.
+          </Text>
+        )}
         {typing && <Typing name={first(person)} person={person} />}
-        {chat.error && !paused && !chat.onHold && freeLeft !== 0 && <Text style={[styles.inline, !chat.error.limit && { color: color.loss }]}>{chat.error.text}</Text>}
+        {chat.error && !paused && !chat.onHold && !usedUp && <Text style={[styles.inline, !chat.error.limit && { color: color.loss }]}>{chat.error.text}</Text>}
       </ScrollView>
       {chat.onHold ? (
         <View style={styles.composer} accessibilityLiveRegion="polite" aria-live="polite">
           <Text style={[styles.inline, { flex: 1 }]}>Your account is on hold while a person reviews recent messages. Chat is off until then.</Text>
         </View>
-      ) : freeLeft === 0 ? (
-        <View style={styles.composer} accessibilityLiveRegion="polite" aria-live="polite">
-          <Text style={[styles.inline, { flex: 1 }]}>You’ve used your {FREE_MESSAGES} free messages. Your chats stay here to read.</Text>
+      ) : usedUp ? (
+        <View style={[styles.composer, onDevice.supported && { flexDirection: 'column', alignItems: 'stretch' }]} accessibilityLiveRegion="polite" aria-live="polite">
+          <Text style={[styles.inline, { flex: onDevice.supported ? undefined : 1 }]}>
+            You’ve used your {FREE_MESSAGES} free messages. Your chats stay here to read.
+            {onDevice.supported &&
+              ` You can keep chatting with a smaller AI that runs in this browser: simpler replies, and your messages never leave this device. It downloads once, about ${onDevice.sizeMb} MB.`}
+          </Text>
+          {onDevice.supported && <Button label="Keep chatting on this device" onPress={() => setDevice(true)} />}
         </View>
       ) : paused ? (
         <View style={styles.composer} accessibilityLiveRegion="polite" aria-live="polite">

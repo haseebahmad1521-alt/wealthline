@@ -1,0 +1,8 @@
+// On-device chat runs only in the web build (transformers.js in the browser); native would need another runtime.
+export type Turn = { role: 'user' | 'assistant'; text: string };
+
+export const onDevice = { supported: false, sizeMb: '' };
+
+export async function deviceReply(_system: string, _turns: Turn[], _progress?: (pct: number) => void): Promise<string> {
+  throw new Error('On-device chat is only in the web app.');
+}

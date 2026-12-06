@@ -2,7 +2,8 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { Platform } from 'react-native';
 
-import { useAuth } from './data';
+import { useAuth, type Person } from './data';
+import { deviceReply, type Turn } from './on-device';
 import { db } from './supabase';
 
 // Chat with a person's AI simulation (batch K). Messages are written only by the `chat` Edge Function; the client
@@ -124,11 +125,28 @@ export function useStatusInterest(personId: string, slug: string) {
   return plan;
 }
 
-export function useChat(personId: string, slug: string, enabled: boolean) {
+/** The prompt for the small on-device model: who they are, from the profile only, and the chat rules that matter. */
+export function devicePrompt(p: Person) {
+  const facts = [
+    p.main_source && `Known for: ${p.main_source}.`,
+    p.age && `Age: ${p.age}.`,
+    p.residence && `Lives in: ${p.residence}.`,
+    p.bio,
+  ].filter(Boolean);
+  return `You are ${p.name}, chatting in a messaging app. This is an AI simulation and the user knows it. Reply as ${p.name} in the first person, like a person texting: one or two short sentences, no lists, no offers of help. Never give any number about your wealth, companies or deals, and never invent events, quotes or plans. No investment, legal, medical or tax advice. If asked whether you are really ${p.name}, say this is an AI simulation.
+About you: ${facts.join(' ')}`;
+}
+
+/** `device`: the on-device prompt (web, after the free messages); the thread then continues in memory on this device. */
+export function useChat(personId: string, slug: string, enabled: boolean, device?: string) {
   const { session } = useAuth();
   const userId = session?.user.id;
   const cache = useQueryClient();
-  const key = localChat ? ['chat', 'local', personId] : ['chat', userId, personId];
+  const serverKey = ['chat', userId, personId];
+  const local = localChat || !!device;
+  const key = device ? ['chat', 'device', personId] : localChat ? ['chat', 'local', personId] : serverKey;
+  /** Percent of the one-time model download, while it runs. */
+  const [preparing, setPreparing] = useState<number | null>(null);
   const [sending, setSending] = useState(false);
   const [typing, setTyping] = useState(false);
   const [pausedUntil, setPausedUntil] = useState<string | null>(null);
@@ -137,9 +155,11 @@ export function useChat(personId: string, slug: string, enabled: boolean) {
 
   const query = useQuery({
     queryKey: key,
-    enabled: enabled && (localChat || !!userId),
-    staleTime: localChat ? Infinity : undefined,
+    enabled: enabled && (local || !!userId),
+    staleTime: local ? Infinity : undefined,
     queryFn: async () => {
+      // On this device the thread carries on from the saved one.
+      if (device) return cache.getQueryData<ChatMessage[]>(serverKey) ?? [];
       if (localChat) return [] as ChatMessage[];
       const thread = await db().from('chat_threads').select('id').eq('person_id', personId).maybeSingle();
       if (thread.error) throw thread.error;
@@ -175,7 +195,11 @@ export function useChat(personId: string, slug: string, enabled: boolean) {
     let status = 0;
     let j: Record<string, unknown> = {};
     try {
-      if (localChat) {
+      if (device) {
+        const turns = history.slice(-6) as Turn[];
+        j = { reply: await deviceReply(device, [...turns, { role: 'user', text: body }], setPreparing) };
+        status = 200;
+      } else if (localChat) {
         const res = await fetch(bridgeUrl(), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ person: slug, text: body, history, opener }) });
         status = res.status;
         j = await res.json();
@@ -193,6 +217,7 @@ export function useChat(personId: string, slug: string, enabled: boolean) {
     } catch {
       status = 0;
     }
+    setPreparing(null);
 
     if (status !== 200) {
       clearTimeout(reading);
@@ -221,7 +246,7 @@ export function useChat(personId: string, slug: string, enabled: boolean) {
       return true;
     }
 
-    const message = (localChat
+    const message = (local
       ? { id: `reply-${Date.now()}`, role: 'assistant', text: String(j.reply ?? ''), sources: (j.sources as ChatSource[])?.length ? j.sources : null, created_at: '', seen_at: null }
       : j.message) as ChatMessage | undefined;
     // A fast reply still waits out the pause; then seen, with their reaction, and the rest of a human typing time.
@@ -231,12 +256,12 @@ export function useChat(personId: string, slug: string, enabled: boolean) {
     put((old) => old.map((m) => (m.id === temp.id ? { ...m, pending: false, seen_at: m.seen_at ?? now(), reaction: (j.reaction as string) ?? null } : m)));
     const reply = message?.text ?? '';
     await wait(Math.max(400, pause + typingMs(reply) - (Date.now() - started)));
-    if (message && reply) put((old) => [...old, { ...message, created_at: localChat ? now() : message.created_at }]);
+    if (message && reply) put((old) => [...old, { ...message, created_at: local ? now() : message.created_at }]);
     setTyping(false);
-    if (!localChat) await Promise.all([cache.invalidateQueries({ queryKey: key }), cache.invalidateQueries({ queryKey: ['free-left', userId] })]);
+    if (!local) await Promise.all([cache.invalidateQueries({ queryKey: key }), cache.invalidateQueries({ queryKey: ['free-left', userId] })]);
     setSending(false);
     return true;
   }
 
-  return { messages: query.data ?? [], loading: query.isPending && query.fetchStatus !== 'idle', loadError: query.error, send, sending, typing, pausedUntil, onHold, error };
+  return { messages: query.data ?? [], loading: query.isPending && query.fetchStatus !== 'idle', loadError: query.error, send, sending, typing, pausedUntil, onHold, error, preparing };
 }
