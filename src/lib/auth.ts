@@ -1,5 +1,4 @@
 import * as Crypto from 'expo-crypto';
-import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
 import { Platform } from 'react-native';
 
@@ -166,9 +165,9 @@ export async function verifyDevice(email: string, code: string): Promise<void> {
 }
 
 // Links in emails must include the app's base path (e.g. /wealthline/app on GitHub Pages);
-// expo-linking's web createURL drops it, which made Supabase fall back to the front page.
+// a bare origin made Supabase fall back to the front page. Native uses the app scheme from app.json.
 function appUrl(path: string) {
-  if (Platform.OS !== 'web') return Linking.createURL(path);
+  if (Platform.OS !== 'web') return `wealthline://${path}`;
   return `${window.location.origin}${process.env.EXPO_PUBLIC_BASE_URL ?? ''}${path}`;
 }
 

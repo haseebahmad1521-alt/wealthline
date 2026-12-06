@@ -2,11 +2,10 @@
 // SimulatePanel sits under the globe (question box and scenario chips); SimOverlay sits on the globe (notifications as
 // things happen, and a play bar). Every figure on the globe comes from `simulate` (src/lib/simulate.ts): recorded
 // revenue, GDP and stakes times the scenario's stated changes, drawn dashed with "≈".
-import * as WebBrowser from 'expo-web-browser';
 import { Slider } from 'heroui-native';
 import { useEffect, useState, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { ActivityIndicator, Alert, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Linking, ActivityIndicator, Alert, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown, LinearTransition, ReduceMotion } from 'react-native-reanimated';
 
 import { AiAvatar } from '@/components/ai-avatar';
@@ -37,7 +36,7 @@ const ACCURACY = (() => {
 
 
 const PLAUSIBLE: Record<Scenario['plausibility'], string> = { likely: 'Likely', possible: 'Possible', unlikely: 'Unlikely' };
-const open = (url: string) => void WebBrowser.openBrowserAsync(url);
+const open = (url: string) => void Linking.openURL(url);
 const TONE = { gain: color.gain, loss: color.loss, info: color.action } as const;
 
 /** The simulated month as a date ("Mar 2027"), counted from the scenario's day (or today). */

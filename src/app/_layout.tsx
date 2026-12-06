@@ -8,10 +8,9 @@ import { Inter_700Bold } from '@expo-google-fonts/inter/700Bold';
 import { useFonts } from 'expo-font';
 import { DarkTheme, Stack, ThemeProvider, router } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
-import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { HeroUINativeProvider } from 'heroui-native';
-import { Platform, Pressable, Text, View, useWindowDimensions } from 'react-native';
+import { Platform, Pressable, StatusBar, Text, View, useWindowDimensions } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { TopNav } from '@/components/app-tabs';
@@ -53,7 +52,7 @@ export default function RootLayout() {
     <DataProvider>
       <CurrencyProvider>
       <ThemeProvider value={navTheme}>
-      <StatusBar style="light" />
+      <StatusBar barStyle="light-content" />
       <Warmup />
       {/* One planet behind every screen; screens and headers are transparent glass over it. */}
       <PlanetScene />

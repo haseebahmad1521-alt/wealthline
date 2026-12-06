@@ -1,8 +1,8 @@
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
-import * as WebBrowser from 'expo-web-browser';
 import { useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import {
+  Linking,
   AccessibilityInfo,
   ActivityIndicator,
   Animated,
@@ -435,7 +435,7 @@ function Bubble({ m, name, dayBreak, seen, avatar }: { m: ChatMessage; name: str
                 accessibilityRole="link"
                 accessibilityLabel={`Source: ${s.title}`}
                 accessibilityHint="Opens the article"
-                onPress={() => void WebBrowser.openBrowserAsync(s.url)}
+                onPress={() => void Linking.openURL(s.url)}
                 style={({ pressed }) => [styles.chip, pressed && { opacity: 0.7 }]}>
                 <Icon name={icons.link} size={11} tint={color.textSecondary} />
                 <Text style={styles.chipText} numberOfLines={1}>

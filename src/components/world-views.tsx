@@ -1,10 +1,9 @@
 // World tab views beyond places: Money (where revenue comes from) and Economies (that revenue against each country's
 // GDP, and fortunes against whole economies). Every figure is reported revenue from SEC filings, World Bank GDP or a
 // tracked net worth. What if (simulations) lives in world-sim.tsx.
-import * as WebBrowser from 'expo-web-browser';
 import { Chip as Tag } from 'heroui-native';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { GlobeArc, GlobeFill } from '@/components/globe';
 import { Body, Caption, Heading, Portrait, Surface, minTouch } from '@/components/ui';
@@ -15,7 +14,7 @@ import { color, radius, space, type } from '@/theme';
 
 const regionName = new Intl.DisplayNames(['en'], { type: 'region' });
 const placeName = (region: string, country: string | null) => (country && /^[A-Z]{2}$/.test(country) ? (regionName.of(country) ?? region) : region);
-const open = (url: string | null) => url && void WebBrowser.openBrowserAsync(url);
+const open = (url: string | null) => url && void Linking.openURL(url);
 const pct = (v: number, digits = 1) => `${(v * 100).toFixed(digits)}%`;
 
 /** One reported revenue line, tied to its company, owners and (when it has one) a place on the globe. */

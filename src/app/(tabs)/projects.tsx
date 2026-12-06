@@ -1,7 +1,6 @@
 import { Link, useLocalSearchParams } from 'expo-router';
-import * as WebBrowser from 'expo-web-browser';
 import { Fragment, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { PageSearch } from '@/components/page-search';
 import { BuilderMoves, ProjectNews, ProjectPodium } from '@/components/project-arena';
@@ -117,7 +116,7 @@ export default function Projects() {
                   <Pressable
                     accessibilityRole="link"
                     accessibilityLabel={`Source: ${p.source_name}, opens in browser`}
-                    onPress={() => void WebBrowser.openBrowserAsync(p.source_url)}
+                    onPress={() => void Linking.openURL(p.source_url)}
                     style={[styles.link, styles.source]}>
                     <Text style={[type.caption, { color: color.action }]}>{p.source_name}</Text>
                     <Icon name={icons.link} size={12} tint={color.action} />

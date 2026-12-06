@@ -1,7 +1,6 @@
 import { Image } from 'expo-image';
-import * as WebBrowser from 'expo-web-browser';
 import { useRef, type ComponentRef } from 'react';
-import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Linking, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 
 import { ChatEntry } from '@/components/chat';
 import { Icon, Portrait, PortraitZoom, icons, minTouch } from '@/components/ui';
@@ -86,7 +85,7 @@ export function ProfileHero({
         <Pressable
           accessibilityRole="link"
           accessibilityLabel={`Photo by ${person.portrait_author ?? 'unknown'}, ${person.portrait_license ?? 'license'}. Opens the source and license.`}
-          onPress={() => void WebBrowser.openBrowserAsync(person.portrait_page_url!)}
+          onPress={() => void Linking.openURL(person.portrait_page_url!)}
           hitSlop={8}
           style={styles.credit}>
           <Text style={styles.creditText} numberOfLines={1}>

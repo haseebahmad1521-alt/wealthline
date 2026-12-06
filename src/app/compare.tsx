@@ -1,7 +1,6 @@
 import { Link, useLocalSearchParams } from 'expo-router';
-import * as WebBrowser from 'expo-web-browser';
 import { Fragment, useState } from 'react';
-import { Platform, Pressable, StyleSheet, Text, View, useWindowDimensions, type GestureResponderEvent } from 'react-native';
+import { Linking, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions, type GestureResponderEvent } from 'react-native';
 import Svg, { Circle, ClipPath, Defs, G, Line, Path, Rect, Text as SvgText } from 'react-native-svg';
 
 import { DEFAULT_SPAN, markers, presets, RangePicker } from '@/components/wealth-chart';
@@ -148,7 +147,7 @@ function PhotoCredit({ person }: { person: Person }) {
     <Pressable
       accessibilityRole="link"
       accessibilityLabel={`${person.name}: photo by ${person.portrait_author ?? 'unknown'}, ${person.portrait_license ?? ''}. Opens the source and license.`}
-      onPress={() => void WebBrowser.openBrowserAsync(person.portrait_page_url!)}
+      onPress={() => void Linking.openURL(person.portrait_page_url!)}
       style={[styles.row, styles.creditRow]}>
       <Text style={[type.caption, { color: color.action, flex: 1 }]}>
         {person.name}: {person.portrait_author} · {person.portrait_license}

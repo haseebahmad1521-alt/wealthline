@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Source and photo links open in the phone's own browser.
 
 - The chat panel and the app no longer slide up and show a blurred band at the bottom when a text field is focused.
 - After signing in on the web you can download the chat engine once (Wi-Fi recommended): a progress bar shows while it downloads, a notice says when it's ready, and chat then carries on after the free messages by itself. Skip it and a light chat engine (about 160 MB) takes over instead.

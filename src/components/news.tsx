@@ -1,7 +1,6 @@
 import { Link } from 'expo-router';
-import * as WebBrowser from 'expo-web-browser';
 import { Fragment, useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Animated, Easing, Modal, Pressable, StyleSheet, Text, View, useWindowDimensions, type HostInstance } from 'react-native';
+import { Linking, AccessibilityInfo, Animated, Easing, Modal, Pressable, StyleSheet, Text, View, useWindowDimensions, type HostInstance } from 'react-native';
 
 import { Glass } from '@/components/glass';
 import { Body, Caption, Heading, Icon, Surface, icons, minTouch } from '@/components/ui';
@@ -53,7 +52,7 @@ export function TrendingCard({ trends, people }: { trends: XTrend[] | undefined;
                   accessibilityRole="link"
                   accessibilityLabel={`Post by @${t.handle} on X: ${t.post_text}`}
                   accessibilityHint="Opens the post on X"
-                  onPress={() => void WebBrowser.openBrowserAsync(t.post_url)}
+                  onPress={() => void Linking.openURL(t.post_url)}
                   style={({ pressed }) => [styles.post, pressed && { opacity: 0.7 }]}>
                   <Body secondary>
                     <Text style={{ color: color.text }}>@{t.handle}</Text> {t.post_text}
@@ -167,7 +166,7 @@ function NewsSheet({ item, from, person, onClose }: { item: Item; from: Rect | n
               <Pressable
                 accessibilityRole="link"
                 accessibilityHint={`Opens the article on ${item.source_name}`}
-                onPress={() => void WebBrowser.openBrowserAsync(item.source_url)}
+                onPress={() => void Linking.openURL(item.source_url)}
                 style={({ pressed }) => [styles.read, pressed && { opacity: 0.8 }]}>
                 <Text style={[type.headline, { color: color.onAction }]}>Read on {item.source_name}</Text>
                 <Icon name={icons.link} size={13} tint={color.onAction} />

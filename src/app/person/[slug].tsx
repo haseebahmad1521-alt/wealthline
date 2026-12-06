@@ -1,7 +1,6 @@
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
-import * as WebBrowser from 'expo-web-browser';
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Linking, ActivityIndicator, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 
 import { EmpireCard } from '@/components/empire-card';
 import { NewsList } from '@/components/news';
@@ -195,7 +194,7 @@ export default function Profile() {
                 key={x.id}
                 accessibilityRole="link"
                 accessibilityHint={`Opens ${x.source_name}`}
-                onPress={() => void WebBrowser.openBrowserAsync(x.source_url)}
+                onPress={() => void Linking.openURL(x.source_url)}
                 style={({ pressed }) => [styles.fact, pressed && { backgroundColor: color.fill }]}>
                 <View style={{ flex: 1, gap: 2 }}>
                   <Text style={[type.headline, { color: color.text }]}>{x.title}</Text>
@@ -268,7 +267,7 @@ function SourceLine({ values }: { values: { kind: string; as_of: string; source_
     <Pressable
       accessibilityRole="link"
       disabled={!est.source_url}
-      onPress={() => est.source_url && void WebBrowser.openBrowserAsync(est.source_url)}
+      onPress={() => est.source_url && void Linking.openURL(est.source_url)}
       style={styles.source}>
       <Caption>
         Latest estimate {formatDate(est.as_of)} · Source: {est.source_label}
