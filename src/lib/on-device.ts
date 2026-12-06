@@ -3,6 +3,6 @@ export type Turn = { role: 'user' | 'assistant'; text: string };
 
 export const onDevice = { supported: false, sizeMb: '' };
 
-export async function deviceReply(_system: string, _turns: Turn[], _progress?: (pct: number) => void): Promise<string> {
+export async function deviceReply(_system: string, _turns: Turn[], _progress?: (pct: number) => void, _faq?: unknown): Promise<string> {
   throw new Error('On-device chat is only in the web app.');
 }

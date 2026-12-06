@@ -22,7 +22,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AiAvatar } from '@/components/ai-avatar';
 import { StatusBubble } from '@/components/status-bubble';
 import { Button, Icon, PortraitZoom, icons, minTouch } from '@/components/ui';
-import { FREE_MESSAGES, devicePrompt, useChat, useChatAccess, useFreeLeft, useStatusInterest, type ChatMessage } from '@/lib/chat';
+import { FREE_MESSAGES, useChat, useChatAccess, useFreeLeft, useStatusInterest, type ChatMessage } from '@/lib/chat';
 import { useAuth, type Person } from '@/lib/data';
 import { formatDate, formatTime } from '@/lib/format';
 import { onDevice } from '@/lib/on-device';
@@ -253,7 +253,7 @@ function Thread({
 }) {
   // After the free messages, the web app can carry on with a small model on this device.
   const [device, setDevice] = useState(false);
-  const chat = useChat(person.id, person.slug, true, device ? devicePrompt(person) : undefined);
+  const chat = useChat(person.id, person.slug, true, device ? person : undefined);
   const freeLeft = useFreeLeft();
   const usedUp = freeLeft === 0 && !device;
   // The opener sits after the earlier history and before what's said in this sitting.

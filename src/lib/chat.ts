@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { Platform } from 'react-native';
 
 import { useAuth, type Person } from './data';
+import { profileFaq } from './faq';
 import { deviceReply, type Turn } from './on-device';
 import { db } from './supabase';
 
@@ -137,8 +138,8 @@ export function devicePrompt(p: Person) {
 About you: ${facts.join(' ')}`;
 }
 
-/** `device`: the on-device prompt (web, after the free messages); the thread then continues in memory on this device. */
-export function useChat(personId: string, slug: string, enabled: boolean, device?: string) {
+/** `device`: the person, when chatting on this device (web, after the free messages); the thread then continues in memory here. */
+export function useChat(personId: string, slug: string, enabled: boolean, device?: Person) {
   const { session } = useAuth();
   const userId = session?.user.id;
   const cache = useQueryClient();
@@ -197,7 +198,7 @@ export function useChat(personId: string, slug: string, enabled: boolean, device
     try {
       if (device) {
         const turns = history.slice(-6) as Turn[];
-        j = { reply: await deviceReply(device, [...turns, { role: 'user', text: body }], setPreparing) };
+        j = { reply: await deviceReply(devicePrompt(device), [...turns, { role: 'user', text: body }], setPreparing, profileFaq(device)) };
         status = 200;
       } else if (localChat) {
         const res = await fetch(bridgeUrl(), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ person: slug, text: body, history, opener }) });
