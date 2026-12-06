@@ -10,7 +10,7 @@ import { MEDAL } from '@/components/arena';
 // make the pillars taper harder towards the planet.
 const NEAR = 0.4;
 // Pillar depth front to back, as a share of its width.
-const DEPTH = 0.1;
+const DEPTH = 0.3;
 // Vertex rows along the length, so the fade can hold full strength near the top.
 const ROWS = 12;
 

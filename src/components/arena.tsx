@@ -81,14 +81,20 @@ export function RankMove({ places, compact }: { places: number | undefined; comp
 const RUN = 150;
 const web = Platform.OS === 'web';
 
-function Step({ person, place, height, i }: { person: Person; place: number; height: number; i: number }) {
+// Web: the name block leans back about half as far as the 3D pillars, so it shares their perspective and stays readable.
+// The vanishing point is under the middle pillar, so the side columns lean in like the pillars do.
+const TILT = '-9deg';
+const VANISH = 120;
+
+function Step({ person, place, height, i, shift }: { person: Person; place: number; height: number; i: number; shift: number }) {
   const money = useMoney();
   const delta = person.net_worth_usd != null && person.prev_net_worth_usd != null ? person.net_worth_usd - person.prev_net_worth_usd : null;
   const size = place === 1 ? 76 : 58;
   return (
     <Link href={`/person/${person.slug}`} asChild>
       <Pressable accessibilityRole="link" accessibilityLabel={`Number ${place}, ${person.name}, ${person.net_worth_usd != null ? money.format(person.net_worth_usd) : ''}`} style={styles.step}>
-        <Rise i={i + 3} from={12} style={styles.stepTop}>
+        <Rise i={i + 3} from={12}>
+          <View style={[styles.stepTop, web && { transformOrigin: 'center bottom', transform: [{ translateX: shift }, { translateY: VANISH }, { perspective: 1000 }, { rotateX: TILT }, { translateY: -VANISH }, { translateX: -shift }] }]}>
           <View style={[styles.ring, metal(place), { borderRadius: (size + 8) / 2 }]}>
             <Portrait uri={person.portrait_url} name={person.name} size={size} />
           </View>
@@ -97,11 +103,12 @@ function Step({ person, place, height, i }: { person: Person; place: number; hei
           </Text>
           {person.net_worth_usd != null && <Text style={[type.number, { color: color.text, fontSize: place === 1 ? 18 : 15 }]}>{money.format(person.net_worth_usd)}</Text>}
           {delta === 0 ? <Caption>No change</Caption> : delta != null ? <Change delta={delta} base={person.prev_net_worth_usd!} size={12} compact /> : null}
+          </View>
         </Rise>
         {/* Web: the planet scene draws this step as a 3D pillar running down to Earth; native ends it cleanly. */}
-        <Rise i={i} from={height} style={[styles.pedestal, web ? { height } : [metal(place), { height: height + RUN }]]}>
+        <Rise i={i} from={height} style={[styles.pedestal, web ? [styles.narrow, { height }] : [metal(place), { height: height + RUN }]]}>
           {web && <View ref={(el) => void (scene.podium[place - 1] = el as unknown as HTMLElement | null)} onLayout={() => scene.invalidate?.()} style={StyleSheet.absoluteFill} pointerEvents="none" />}
-          <Text style={[styles.pedestalText, { lineHeight: height }]}>{place}</Text>
+          <Text style={[styles.pedestalText, { lineHeight: height }, web && styles.onFront]}>{place}</Text>
         </Rise>
       </Pressable>
     </Link>
@@ -111,12 +118,14 @@ function Step({ person, place, height, i }: { person: Person; place: number; hei
 /** Top three on a podium: #2, #1 (tallest), #3. */
 export function Podium({ people }: { people: Person[] }) {
   const top = people.filter((p) => p.rank != null && p.rank <= 3).sort((a, b) => a.rank! - b.rank!);
+  // Distance between column centres, for the shared vanishing point.
+  const [col, setCol] = useState(0);
   if (top.length < 3) return null;
   return (
-    <View style={styles.podium} accessibilityRole="list" accessibilityLabel="Top three">
-      <Step person={top[1]} place={2} height={74} i={1} />
-      <Step person={top[0]} place={1} height={104} i={0} />
-      <Step person={top[2]} place={3} height={56} i={2} />
+    <View style={styles.podium} accessibilityRole="list" accessibilityLabel="Top three" onLayout={(e) => setCol((e.nativeEvent.layout.width + space.sm) / 3)}>
+      <Step person={top[1]} place={2} height={74} i={1} shift={col} />
+      <Step person={top[0]} place={1} height={104} i={0} shift={0} />
+      <Step person={top[2]} place={3} height={56} i={2} shift={-col} />
     </View>
   );
 }
@@ -258,6 +267,9 @@ const styles = StyleSheet.create({
   // A metal frame: the gradient shows in the padding around the portrait.
   ring: { padding: 4 },
   pedestal: { alignSelf: 'stretch', borderTopLeftRadius: radius.sm, borderTopRightRadius: radius.sm, alignItems: 'center' },
+  narrow: { alignSelf: 'center', width: '72%', maxWidth: 130 },
+  // Below the 3D pillar's top face, onto its front.
+  onFront: { marginTop: 20 },
   pedestalText: { ...type.title, ...onMetalText, fontSize: 30 },
   pair: { flexDirection: 'row', gap: space.sm, flexWrap: 'wrap' },
   // 150px basis: two cards side by side from ~330px, stacked on 320px phones.

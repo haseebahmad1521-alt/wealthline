@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- The podium pillars are slimmer and deeper, and the names and photos above them lean back slightly to match (web).
 - With reduced motion turned on, the podium pillars now show too (they were missing).
 - The Rankings podium is now three metal pillars in the space scene, running down to the planet (web).
 - Source and photo links open in the phone's own browser.
