@@ -5,7 +5,7 @@ import { Link } from '@/lib/nav';
 import { useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { leanBack, metal, ON_METAL, Rise } from '@/components/arena';
+import { leanBack, LIFT, metal, ON_METAL, Rise } from '@/components/arena';
 import { Glass } from '@/components/glass';
 import { NewsList } from '@/components/news';
 import { Caption, Change, Heading, Portrait } from '@/components/ui';
@@ -61,9 +61,9 @@ export function ProjectPodium({ projects, byId }: { projects: Project[]; byId: M
       </View>
       <Card style={web ? null : styles.podiumCard}>
         <View style={styles.podium} accessibilityRole="list" accessibilityLabel="Top three projects" onLayout={(e) => setCol((e.nativeEvent.layout.width + space.sm) / 3)}>
-          <Step {...top[1]} place={2} height={64} i={1} shift={col} />
-          <Step {...top[0]} place={1} height={92} i={0} shift={0} />
-          <Step {...top[2]} place={3} height={48} i={2} shift={-col} />
+          <Step {...top[1]} place={2} height={64 + LIFT} i={1} shift={col} />
+          <Step {...top[0]} place={1} height={92 + LIFT} i={0} shift={0} />
+          <Step {...top[2]} place={3} height={48 + LIFT} i={2} shift={-col} />
         </View>
       </Card>
     </View>

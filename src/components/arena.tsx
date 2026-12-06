@@ -80,6 +80,8 @@ export function RankMove({ places, compact }: { places: number | undefined; comp
 // How far the pillars run on below their numbers before they have faded out (native; the web draws them in 3D).
 const RUN = 150;
 const web = Platform.OS === 'web';
+// Web: taller steps lift the 3D pillar tops clear of the section below, so the numbers on their fronts show.
+export const LIFT = web ? 60 : 0;
 
 // Web: the name block leans back about half as far as the 3D pillars, so it shares their perspective and stays readable.
 // The vanishing point is under the middle pillar, so the side columns lean in like the pillars do.
@@ -89,10 +91,10 @@ const VANISH = 120;
 export const leanBack = (shift: number) =>
   web ? { transformOrigin: 'center bottom', transform: [{ translateX: shift }, { translateY: VANISH }, { perspective: 1000 }, { rotateX: TILT }, { translateY: -VANISH }, { translateX: -shift }] } : null;
 
-function Step({ person, place, height, i, shift }: { person: Person; place: number; height: number; i: number; shift: number }) {
+function Step({ person, place, height, i, shift, big }: { person: Person; place: number; height: number; i: number; shift: number; big: boolean }) {
   const money = useMoney();
   const delta = person.net_worth_usd != null && person.prev_net_worth_usd != null ? person.net_worth_usd - person.prev_net_worth_usd : null;
-  const size = place === 1 ? 76 : 58;
+  const size = (place === 1 ? 76 : 58) * (big ? 1.3 : 1);
   return (
     <Link href={`/person/${person.slug}`} asChild>
       <Pressable accessibilityRole="link" accessibilityLabel={`Number ${place}, ${person.name}, ${person.net_worth_usd != null ? money.format(person.net_worth_usd) : ''}`} style={styles.step}>
@@ -124,11 +126,13 @@ export function Podium({ people }: { people: Person[] }) {
   // Distance between column centres, for the shared vanishing point.
   const [col, setCol] = useState(0);
   if (top.length < 3) return null;
+  // Wide columns (desktop): bigger portraits.
+  const big = col > 200;
   return (
-    <View style={styles.podium} accessibilityRole="list" accessibilityLabel="Top three" onLayout={(e) => setCol((e.nativeEvent.layout.width + space.sm) / 3)}>
-      <Step person={top[1]} place={2} height={74} i={1} shift={col} />
-      <Step person={top[0]} place={1} height={104} i={0} shift={0} />
-      <Step person={top[2]} place={3} height={56} i={2} shift={-col} />
+    <View style={[styles.podium, web && styles.podiumWeb]} accessibilityRole="list" accessibilityLabel="Top three" onLayout={(e) => setCol((e.nativeEvent.layout.width + space.sm) / 3)}>
+      <Step person={top[1]} place={2} height={74 + LIFT} i={1} shift={col} big={big} />
+      <Step person={top[0]} place={1} height={104 + LIFT} i={0} shift={0} big={big} />
+      <Step person={top[2]} place={3} height={56 + LIFT} i={2} shift={-col} big={big} />
     </View>
   );
 }
@@ -263,6 +267,8 @@ const styles = StyleSheet.create({
   headRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', columnGap: space.sm },
   podiumCard: { paddingTop: space.lg, paddingHorizontal: space.sm, paddingBottom: 0, overflow: 'hidden', borderRadius: radius.lg },
   podium: { flexDirection: 'row', alignItems: 'flex-end', gap: space.sm, paddingTop: space.md },
+  // Web desktop: the three pillars stand closer together than the full content width.
+  podiumWeb: { width: '100%', maxWidth: 820, alignSelf: 'center' },
   // Names now sit straight on space, not on glass.
   lifted: { textShadowColor: 'rgba(0,0,0,0.85)', textShadowRadius: 6, textShadowOffset: { width: 0, height: 1 } },
   step: { flex: 1, minWidth: 0, alignItems: 'center' },

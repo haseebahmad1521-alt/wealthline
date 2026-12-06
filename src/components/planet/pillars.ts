@@ -60,8 +60,11 @@ export function createPillars(renderer: THREE.WebGLRenderer): Pillars {
     return m;
   });
 
-  // The place number as a flat sprite on each pillar's front, just under the top rim.
-  const sprites = meshes.map((_, i) => {
+  // The place number printed on each pillar's front, just under the top rim: a strip of the cylinder's own surface
+  // (a hair outside it), so the number curves and leans with the pillar. Sizes are in pillar widths.
+  const LABEL = 0.42;
+  const labelGeo = new THREE.CylinderGeometry(0.505, 0.505, LABEL, 16, 1, true, -LABEL / 0.505 / 2, LABEL / 0.505);
+  const labels = meshes.map((_, i) => {
     const c = document.createElement('canvas');
     c.width = c.height = 128;
     const g = c.getContext('2d')!;
@@ -74,12 +77,12 @@ export function createPillars(renderer: THREE.WebGLRenderer): Pillars {
     g.fillText(String((i % 3) + 1), 64, 68);
     const map = new THREE.CanvasTexture(c);
     map.colorSpace = THREE.SRGBColorSpace;
-    // No depth test: the camera-facing sprite would otherwise cut into the round pillar it sits on.
-    const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map, transparent: true, depthTest: false }));
-    sprite.renderOrder = 1;
-    sprite.visible = false;
-    group.add(sprite);
-    return sprite;
+    const label = new THREE.Mesh(labelGeo, new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false }));
+    label.frustumCulled = false;
+    label.renderOrder = 1;
+    label.visible = false;
+    group.add(label);
+    return label;
   });
 
   const earth = new THREE.Vector3();
@@ -110,11 +113,11 @@ export function createPillars(renderer: THREE.WebGLRenderer): Pillars {
       const el = show > 0.01 ? els[i] : null;
       const r = el && getComputedStyle(el).visibility !== 'hidden' ? el.getBoundingClientRect() : undefined;
       if (!r || r.width < 1 || r.bottom < -vp.h || r.top > vp.h * 2) {
-        mesh.visible = sprites[i].visible = false;
+        mesh.visible = labels[i].visible = false;
         return;
       }
-      mesh.visible = sprites[i].visible = true;
-      (mesh.material as THREE.MeshStandardMaterial).opacity = sprites[i].material.opacity = show;
+      mesh.visible = labels[i].visible = true;
+      (mesh.material as THREE.MeshStandardMaterial).opacity = labels[i].material.opacity = show;
       toCam(r.left, r.top, depth, left, vp, camera);
       toCam(r.right, r.top, depth, right, vp, camera);
       const width = left.distanceTo(right);
@@ -127,9 +130,9 @@ export function createPillars(renderer: THREE.WebGLRenderer): Pillars {
       mesh.scale.set(width, Math.min(length, width * MAX_RUN), width);
       // The top disc's back edge lines up with the step's top edge on the page, so it never covers the text above.
       mesh.position.copy(left).add(right).multiplyScalar(0.5).addScaledVector(z, width / 2);
-      // Just in front of the cylinder's nearest line, a little below the rim.
-      sprites[i].position.copy(mesh.position).addScaledVector(z, width * 0.5).addScaledVector(up, -width * 0.12);
-      sprites[i].scale.setScalar(width * 0.5);
+      labels[i].quaternion.copy(mesh.quaternion);
+      labels[i].position.copy(mesh.position).addScaledVector(up, -width * (LABEL / 2 + 0.06));
+      labels[i].scale.setScalar(width);
     });
   }
 
@@ -139,10 +142,11 @@ export function createPillars(renderer: THREE.WebGLRenderer): Pillars {
     dispose() {
       geo.dispose();
       meshes.forEach((m) => (m.material as THREE.Material).dispose());
-      sprites.forEach((sp) => {
-        sp.material.map?.dispose();
-        sp.material.dispose();
+      labels.forEach((l) => {
+        l.material.map?.dispose();
+        l.material.dispose();
       });
+      labelGeo.dispose();
       env.dispose();
     },
   };
