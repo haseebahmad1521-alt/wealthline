@@ -56,7 +56,7 @@ type SceneState = {
   /** The same for any point in Earth-radius units (`latLngToUnit` axes), e.g. above the surface. `facing` < 0 when
    * Earth hides it, fading through 0 at the limb. */
   projectPoint: ((x: number, y: number, z: number) => Projected) | null;
-  /** Web: the Rankings podium's steps (index 0 = first place); the planet scene draws 3D pillars under them. */
+  /** Web: podium steps, 0–2 Rankings and 3–5 Projects (first place first); the planet scene draws 3D pillars under them. */
   podium: (HTMLElement | null)[];
   /** Ask for a frame now (the loop pauses under reduced motion); set by the planet scene. */
   invalidate: (() => void) | null;

@@ -85,6 +85,9 @@ const web = Platform.OS === 'web';
 // The vanishing point is under the middle pillar, so the side columns lean in like the pillars do.
 const TILT = '-9deg';
 const VANISH = 120;
+/** Web: tilt a podium name block back; `shift` is its column's distance from the middle column. */
+export const leanBack = (shift: number) =>
+  web ? { transformOrigin: 'center bottom', transform: [{ translateX: shift }, { translateY: VANISH }, { perspective: 1000 }, { rotateX: TILT }, { translateY: -VANISH }, { translateX: -shift }] } : null;
 
 function Step({ person, place, height, i, shift }: { person: Person; place: number; height: number; i: number; shift: number }) {
   const money = useMoney();
@@ -94,7 +97,7 @@ function Step({ person, place, height, i, shift }: { person: Person; place: numb
     <Link href={`/person/${person.slug}`} asChild>
       <Pressable accessibilityRole="link" accessibilityLabel={`Number ${place}, ${person.name}, ${person.net_worth_usd != null ? money.format(person.net_worth_usd) : ''}`} style={styles.step}>
         <Rise i={i + 3} from={12}>
-          <View style={[styles.stepTop, web && { transformOrigin: 'center bottom', transform: [{ translateX: shift }, { translateY: VANISH }, { perspective: 1000 }, { rotateX: TILT }, { translateY: -VANISH }, { translateX: -shift }] }]}>
+          <View style={[styles.stepTop, leanBack(shift)]}>
           <View style={[styles.ring, metal(place), { borderRadius: (size + 8) / 2 }]}>
             <Portrait uri={person.portrait_url} name={person.name} size={size} />
           </View>

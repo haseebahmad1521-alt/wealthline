@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- The Projects podium now has the same metal pillars in the space scene as Rankings, with the titles leaning back to match (web).
 - The podium pillars fade out sooner, so the text further down the Rankings page stays easy to read.
 - The podium pillars are slimmer and deeper, and the names and photos above them lean back slightly to match (web).
 - With reduced motion turned on, the podium pillars now show too (they were missing).

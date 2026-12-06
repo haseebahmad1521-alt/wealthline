@@ -612,7 +612,8 @@ export function PlanetScene() {
       rocketLight.mu = tmp.copy(camera.position).normalize().dot(sunDir);
       rocketLight.alt = e;
       rocket.update(dt, now, rocketMix, camera.aspect, FOV, sunView.copy(sunDir).transformDirection(camera.matrixWorldInverse), reduce, rocketLight);
-      pillars.update(camera, viewport, sceneState.podium, sunView, (1 - mw) * (1 - v) * (1 - rk));
+      // Which podium shows is up to the page (a hidden tab's steps are skipped); the Projects one sits in the rocket view.
+      pillars.update(camera, viewport, sceneState.podium, sunView, (1 - mw) * (1 - v));
 
       // Finer sphere only when Earth's radius on screen passes ~520 px.
       const rPx = ((viewport.h / 2) * Math.tan(Math.asin(Math.min(1 / camera.position.length(), 1)))) / tanHalf;

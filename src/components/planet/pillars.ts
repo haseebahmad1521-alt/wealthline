@@ -1,4 +1,4 @@
-// Rankings podium in 3D (owner, Dec 6, 2026): gold, silver and bronze pillars drawn in the planet scene. Each pillar's
+// Rankings and Projects podiums in 3D (owner, Dec 6, 2026): gold, silver and bronze pillars drawn in the planet scene. Each pillar's
 // top sits exactly under its podium step on the page (read from the page every frame, so it scrolls and rises with
 // it) and the pillar runs on toward Earth's centre, fading into the atmosphere. Presentation only: none of this is data.
 import * as THREE from 'three';
@@ -14,12 +14,15 @@ const DEPTH = 0.3;
 // Where the fade starts and ends, as shares of the length: gone well before the page's next section, so text there
 // stays readable on phones (owner, Dec 6).
 const FADE = [0.02, 0.3];
+// Longest pillar, in pillar widths: from the low Projects (rocket) camera the run to Earth is far longer, and the pillars
+// would cross the sections below.
+const MAX_RUN = 6;
 // Vertex rows along the length, so the fade can hold full strength near the top.
 const ROWS = 12;
 
 export type Pillars = {
   group: THREE.Group;
-  /** `els[i]` is the page element under place i + 1 (or null); `show` 0â€¦1 fades the pillars out with other views. */
+  /** `els[i]` is the page element under place i % 3 + 1 (or null); `show` 0â€¦1 fades the pillars out with other views. */
   update(camera: THREE.PerspectiveCamera, viewport: { w: number; h: number }, els: readonly (HTMLElement | null)[], sunDirView: THREE.Vector3, show: number): void;
   dispose(): void;
 };
@@ -44,7 +47,8 @@ export function createPillars(renderer: THREE.WebGLRenderer): Pillars {
   }
   geo.setAttribute('color', new THREE.BufferAttribute(rgba, 4));
 
-  const meshes = MEDAL.map((tone) => {
+  // One set for the Rankings podium, one for Projects (scene.podium 0–2 and 3–5).
+  const meshes = [...MEDAL, ...MEDAL].map((tone) => {
     const m = new THREE.Mesh(
       geo,
       new THREE.MeshStandardMaterial({ color: tone, metalness: 0.75, roughness: 0.28, envMap: env, envMapIntensity: 1.6, vertexColors: true, transparent: true }),
@@ -79,7 +83,9 @@ export function createPillars(renderer: THREE.WebGLRenderer): Pillars {
     sun.position.copy(sunDirView);
     sun.target.position.set(0, 0, 0);
     meshes.forEach((mesh, i) => {
-      const r = show > 0.01 ? els[i]?.getBoundingClientRect() : undefined;
+      // A tab that isn't showing keeps its layout but is visibility: hidden.
+      const el = show > 0.01 ? els[i] : null;
+      const r = el && getComputedStyle(el).visibility !== 'hidden' ? el.getBoundingClientRect() : undefined;
       if (!r || r.width < 1 || r.bottom < -vp.h || r.top > vp.h * 2) {
         mesh.visible = false;
         return;
@@ -95,7 +101,7 @@ export function createPillars(renderer: THREE.WebGLRenderer): Pillars {
       z.crossVectors(x, up);
       basis.makeBasis(x, up, z);
       mesh.quaternion.setFromRotationMatrix(basis);
-      mesh.scale.set(width, length, width * DEPTH);
+      mesh.scale.set(width, Math.min(length, width * MAX_RUN), width * DEPTH);
       // The top's back edge lines up with the step's top edge on the page, so the top face never covers the text above.
       mesh.position.copy(left).add(right).multiplyScalar(0.5).addScaledVector(z, (width * DEPTH) / 2);
     });
