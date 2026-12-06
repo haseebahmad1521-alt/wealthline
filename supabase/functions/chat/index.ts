@@ -1,12 +1,13 @@
-// Chat with a billionaire (batches K, K2): a signed-in user on a verified device with a Pro or Premium plan sends a
-// message; Grok replies as an AI simulation of the person, grounded in what we have archived (their posts, recent
-// news, passages in their own words, plus the passages that best match the message). Net worth comes only from our
+// Chat with a billionaire (batches K, K2): a signed-in user on a verified device sends a message (FREE_MESSAGES in
+// total, or an admin-granted plan's daily allowance); Grok replies as an AI simulation of the person, grounded in what
+// we have archived (their posts, recent news, passages in their own words, plus the passages that best match it). Net worth comes only from our
 // records. Rules, reply shape, moderation and plans live in `_shared/persona.ts`, shared with the local bridge.
 // Daily allowances are spend, not counts; a global ceiling caps the whole day, and every call also counts against the
 // monthly xAI ceiling shared with the background jobs (chat may use all of it, they stop at 70%). The key stays here.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
 import {
+  FREE_MESSAGES,
   GLOBAL_DAILY_MICROS,
   PLANS,
   REPLY_MAX_TOKENS,
@@ -62,8 +63,8 @@ Deno.serve(async (req) => {
     db.from('people').select('id, name').eq('slug', body.person).maybeSingle(),
   ]);
   if (planRow.error || modRow.error) return json({ error: (planRow.error ?? modRow.error)!.message }, 500);
-  const plan = planRow.data as Plan | null;
-  if (!plan || !(plan in PLANS)) return json({ error: 'Chat is invite-only for now.', upsell: true }, 402);
+  const granted = planRow.data as Plan | null;
+  const plan: Plan = granted && granted in PLANS ? granted : 'free';
   const m = modRow.data;
   if (m?.on_hold) return json({ error: 'Your account is on hold until a person reviews it.', on_hold: true }, 403);
   if (m?.paused_until && Date.parse(m.paused_until) > Date.now())
@@ -105,7 +106,22 @@ Deno.serve(async (req) => {
   const took = await db.rpc('take_chat_budget', { p_user: userId, p_limit: dailyMicros, p_global: globalMicros, p_estimate: estimate });
   if (took.error) return json({ error: took.error.message }, 500);
   if (took.data !== true) return json({ error: 'That’s today’s chat allowance. More tomorrow.', limit: true }, 429);
-  const refundUser = (actual: number) => db.rpc('settle_chat_spend', { p_user: userId, p_delta: actual - estimate });
+  const free = plan === 'free';
+  let freeLeft: number | undefined;
+  if (free) {
+    const t = await db.rpc('take_free_message', { p_user: userId, p_limit: FREE_MESSAGES });
+    if (t.error || typeof t.data !== 'number') {
+      await db.rpc('settle_chat_spend', { p_user: userId, p_delta: -estimate });
+      return t.error
+        ? json({ error: t.error.message }, 500)
+        : json({ error: `You’ve used your ${FREE_MESSAGES} free messages. Your chats stay here to read.`, limit: true, free_left: 0 }, 402);
+    }
+    freeLeft = FREE_MESSAGES - t.data;
+  }
+  // An unanswered message costs nothing and, on Free, is given back.
+  const giveBack = () => (free ? db.rpc('give_back_free_message', { p_user: userId }) : null);
+  const refundUser = (actual: number) =>
+    Promise.all([db.rpc('settle_chat_spend', { p_user: userId, p_delta: actual - estimate }), actual === 0 ? giveBack() : null]);
   let settleXai: Awaited<ReturnType<typeof reserve>>;
   try {
     settleXai = await reserve(db, estimate, 1);
@@ -160,6 +176,7 @@ Deno.serve(async (req) => {
   } catch (e) {
     console.error(e);
     if (!settled) await refund(0);
+    else await giveBack();
     await db.from('chat_messages').delete().eq('id', mine.data.id);
     return json({ error: 'They couldn’t reply just now. Try again in a moment.' }, 502);
   }
@@ -177,5 +194,5 @@ Deno.serve(async (req) => {
     .insert({ thread_id: thread.data.id, role: 'assistant', text: reply.slice(0, 4000), sources: sources.length ? sources : null })
     .select('id, role, text, sources, created_at').single();
   if (saved.error) return json({ error: saved.error.message }, 500);
-  return json({ thread_id: thread.data.id, message: saved.data, reaction: out.reaction });
+  return json({ thread_id: thread.data.id, message: saved.data, reaction: out.reaction, free_left: freeLeft });
 });

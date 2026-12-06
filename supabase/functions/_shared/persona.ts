@@ -176,6 +176,8 @@ export function strikeNotice(outcome: StrikeOutcome, strikes: number, name: stri
  * Grok (owner, Nov 3: xAI replaces Anthropic); `localModel` is the dev bridge's Claude model. After a 30% store fee the
  * worst month (every day at the cap) stays under the price: Pro $2.40 of $3.49, Premium $9 of $10.49. */
 export const PLANS = {
+  // Free release (owner, Dec 6, 2026): everyone gets FREE_MESSAGES replies in total, on Pro's model and memory.
+  free: { model: 'grok-4.3', localModel: 'haiku', dailyMicros: 80_000, estimate: 7_000, history: 30, memory: 8 },
   // `estimate`: reserved before each reply, corrected to the real cost after it (≈4k input tokens, mostly the persona
   // material, plus ≈150 reply and ≈300 reasoning tokens: ≈$0.006 on grok-4.3 uncached, ≈$0.002 once xAI caches it).
   // `history`: messages of the thread sent with each reply; `memory`: facts about the user kept per thread.
@@ -184,6 +186,8 @@ export const PLANS = {
   premium: { model: 'grok-4.7', localModel: 'sonnet', dailyMicros: 300_000, estimate: 12_000, history: 60, memory: 24 }, // ≈ 40–80 replies ($0.30/day at most)
 } as const;
 export type Plan = keyof typeof PLANS;
+/** Free AI chat messages per user, in total (not per day). */
+export const FREE_MESSAGES = 5;
 /** All users together, per UTC day: the circuit breaker's default ($25), overridable with CHAT_GLOBAL_DAILY_USD. The
  * monthly xAI ceiling (`_shared/xai.ts`) applies on top. */
 export const GLOBAL_DAILY_MICROS = 25_000_000;

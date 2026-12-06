@@ -41,7 +41,7 @@ export type ChatMessage = {
   pending?: boolean;
 };
 
-/** Who may chat: signed out, signed in on an unverified device, signed in without a plan, or ready. */
+/** Who may chat: signed out, signed in on an unverified device, or ready (everyone verified gets free messages). */
 export function useChatAccess() {
   const { session, loading } = useAuth();
   const userId = session?.user.id;
@@ -56,16 +56,33 @@ export function useChatAccess() {
       return r.data === true;
     },
   });
-  const plan = usePlanQuery();
   if (loading || (userId && verified.isPending)) return 'loading' as const;
   if (!userId) return 'signed-out' as const;
   if (!verified.data) return 'unverified' as const;
-  if (plan.isPending) return 'loading' as const;
-  // Invite-only until in-app purchase exists (owner, Dec 5, 2026): plans are granted by an admin or an invite.
-  return plan.data ? ('ready' as const) : ('invite-only' as const);
+  return 'ready' as const;
 }
 
-/** The member's plan (`pro` | `premium`), or null for Free / signed out / unverified device. */
+/** Free AI messages per user in total; keep in step with FREE_MESSAGES in supabase/functions/_shared/persona.ts. */
+export const FREE_MESSAGES = 5;
+
+/** Free messages left, or null when unlimited for this view (an admin-granted plan, the dev bridge, still loading). */
+export function useFreeLeft() {
+  const { session } = useAuth();
+  const userId = session?.user.id;
+  const plan = usePlan();
+  const q = useQuery({
+    queryKey: ['free-left', userId],
+    enabled: !!userId && !localChat,
+    queryFn: async () => {
+      const r = await db().from('chat_free').select('used').maybeSingle();
+      if (r.error) throw r.error;
+      return Math.max(0, FREE_MESSAGES - (r.data?.used ?? 0));
+    },
+  });
+  return plan || localChat ? null : (q.data ?? null);
+}
+
+/** An admin-granted plan (`pro` | `premium`), or null for Free / signed out / unverified device. */
 export function usePlan() {
   const q = usePlanQuery();
   return localChat ? ('premium' as const) : (q.data ?? null);
@@ -185,6 +202,7 @@ export function useChat(personId: string, slug: string, enabled: boolean) {
       setError({ text: typeof j.error === 'string' ? j.error : 'Could not send. Try again.', limit: status === 429 });
       // A capped or rejected message was never stored: take it back out so the thread shows only what was sent.
       put((old) => old.filter((m) => m.id !== temp.id));
+      if (j.free_left === 0) void cache.invalidateQueries({ queryKey: ['free-left', userId] });
       setSending(false);
       return false;
     }
@@ -215,7 +233,7 @@ export function useChat(personId: string, slug: string, enabled: boolean) {
     await wait(Math.max(400, pause + typingMs(reply) - (Date.now() - started)));
     if (message && reply) put((old) => [...old, { ...message, created_at: localChat ? now() : message.created_at }]);
     setTyping(false);
-    if (!localChat) await cache.invalidateQueries({ queryKey: key });
+    if (!localChat) await Promise.all([cache.invalidateQueries({ queryKey: key }), cache.invalidateQueries({ queryKey: ['free-left', userId] })]);
     setSending(false);
     return true;
   }

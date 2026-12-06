@@ -22,7 +22,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AiAvatar } from '@/components/ai-avatar';
 import { StatusBubble } from '@/components/status-bubble';
 import { Button, Icon, PortraitZoom, icons, minTouch } from '@/components/ui';
-import { useChat, useChatAccess, useStatusInterest, type ChatMessage } from '@/lib/chat';
+import { FREE_MESSAGES, useChat, useChatAccess, useFreeLeft, useStatusInterest, type ChatMessage } from '@/lib/chat';
 import { useAuth, type Person } from '@/lib/data';
 import { formatDate, formatTime } from '@/lib/format';
 import { useKeyboardInset } from '@/lib/keyboard';
@@ -224,24 +224,19 @@ function Header({ person, onClose }: { person: Person; onClose: () => void }) {
 
 function Gate({ person, access, onGo }: { person: Person; access: ReturnType<typeof useChatAccess>; onGo: () => void }) {
   const unverified = access === 'unverified';
-  const invite = access === 'invite-only';
   return (
     <View style={styles.centre}>
       <Text style={[type.headline, styles.centreText]}>
-        {invite ? 'Chat is invite-only for now.' : unverified ? 'Verify this device to chat.' : `Sign in to message ${first(person)}.`}
+        {unverified ? 'Verify this device to chat.' : `Sign in to message ${first(person)}.`}
       </Text>
       <Text style={[type.body, styles.centreText, { color: color.textSecondary }]}>
-        {invite
-          ? 'Members with an invite can chat today. Plans open to everyone soon.'
-          : unverified
-            ? 'Chats are private to your account, so they open only on a device you’ve confirmed with an emailed code.'
-            : 'Chats are private to your account and open by invite for now.'}
+        {unverified
+          ? 'Chats are private to your account, so they open only on a device you’ve confirmed with an emailed code.'
+          : `Chats are private to your account. Everyone gets ${FREE_MESSAGES} free messages.`}
       </Text>
-      {!invite && (
-        <View>
-          <Button label={unverified ? 'Verify device' : 'Sign in'} onPress={onGo} />
-        </View>
-      )}
+      <View>
+        <Button label={unverified ? 'Verify device' : 'Sign in'} onPress={onGo} />
+      </View>
     </View>
   );
 }
@@ -256,6 +251,7 @@ function Thread({
   input: React.RefObject<ComponentRef<typeof TextInput> | null>;
 }) {
   const chat = useChat(person.id, person.slug, true);
+  const freeLeft = useFreeLeft();
   // The opener sits after the earlier history and before what's said in this sitting.
   const [openedAt] = useState(() => new Date().toISOString());
   const [draft, setDraft] = useState('');
@@ -264,7 +260,7 @@ function Thread({
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
 
   const send = async (text = draft) => {
-    if (!text.trim() || chat.sending || paused || chat.onHold) return;
+    if (!text.trim() || chat.sending || paused || chat.onHold || freeLeft === 0) return;
     setDraft('');
     // Until they've answered in this sitting, the reply model is told what the chat opened with.
     const answered = chat.messages.some((m) => m.role === 'assistant' && m.created_at > openedAt);
@@ -288,6 +284,7 @@ function Thread({
     <>
       <Text style={styles.note}>
         An AI simulation built from {first(person)}’s public words and recent news. It isn’t {first(person)}, and it can be wrong.
+        {freeLeft ? ` ${freeLeft} of ${FREE_MESSAGES} free messages left.` : ''}
       </Text>
       <ScrollView
         ref={scroll}
@@ -326,11 +323,15 @@ function Thread({
           </View>
         )}
         {typing && <Typing name={first(person)} person={person} />}
-        {chat.error && !paused && !chat.onHold && <Text style={[styles.inline, !chat.error.limit && { color: color.loss }]}>{chat.error.text}</Text>}
+        {chat.error && !paused && !chat.onHold && freeLeft !== 0 && <Text style={[styles.inline, !chat.error.limit && { color: color.loss }]}>{chat.error.text}</Text>}
       </ScrollView>
       {chat.onHold ? (
         <View style={styles.composer} accessibilityLiveRegion="polite" aria-live="polite">
           <Text style={[styles.inline, { flex: 1 }]}>Your account is on hold while a person reviews recent messages. Chat is off until then.</Text>
+        </View>
+      ) : freeLeft === 0 ? (
+        <View style={styles.composer} accessibilityLiveRegion="polite" aria-live="polite">
+          <Text style={[styles.inline, { flex: 1 }]}>You’ve used your {FREE_MESSAGES} free messages. Your chats stay here to read.</Text>
         </View>
       ) : paused ? (
         <View style={styles.composer} accessibilityLiveRegion="polite" aria-live="polite">

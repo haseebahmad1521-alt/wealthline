@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- AI chat is now free for everyone: 5 messages per account, no invite or plan needed. Privacy policy and terms say so.
 - The website footer now has a contact link.
 - App Store listing set up: free, available everywhere except mainland China, with description, age rating and privacy details.
 - The web preview now starts on port 8081 instead of 3000, which Docker/WSL reserves, so it reliably prints its address.
