@@ -2,7 +2,6 @@
   "expo": {
     "name": "Wealthline",
     "slug": "wealthline",
-    "owner": "haseebahmad1521s-team",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
@@ -47,11 +46,6 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
-    },
-    "extra": {
-      "eas": {
-        "projectId": "821e9640-e226-4dfe-9e0b-3d77f09515e5"
-      }
     }
   }
 }
