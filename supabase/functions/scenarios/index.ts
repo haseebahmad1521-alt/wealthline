@@ -239,6 +239,7 @@ Deno.serve(async (req) => {
     // A match is cached per pair (either order) for the month: who's ahead changes with the news.
     const pk = versus ? `versus:${[...versus].sort().join('|')}:${new Date().toISOString().slice(0, 7)}` : promptKey(prompt);
     const hit = await db.from('world_scenarios').select('*').eq('prompt_key', pk).maybeSingle();
+    if (hit.data?.hidden) return json({ error: 'That question was taken down after reports. Try another one.' }, 410);
     if (hit.data) {
       // Counted for "Most asked"; a lost update under load only undercounts.
       await db.from('world_scenarios').update({ asks: (hit.data.asks ?? 1) + 1 }).eq('id', hit.data.id);

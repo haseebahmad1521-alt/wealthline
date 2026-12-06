@@ -5,14 +5,16 @@
 import * as WebBrowser from 'expo-web-browser';
 import { Slider } from 'heroui-native';
 import { useEffect, useState, type ReactNode } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useQueryClient } from '@tanstack/react-query';
+import { ActivityIndicator, Alert, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown, LinearTransition, ReduceMotion } from 'react-native-reanimated';
 
 import { AiAvatar } from '@/components/ai-avatar';
 import { metal } from '@/components/arena';
 import { REFERENCE } from '@/lib/factor-data';
 import { Body, Caption, Icon, Portrait, icons, minTouch } from '@/components/ui';
-import type { Scenario } from '@/lib/scenarios';
+import { useAuth } from '@/lib/data';
+import { reportScenario, type Scenario } from '@/lib/scenarios';
 import { hasRange, NOTE_LIFE, rangeText, simPct, type Frame, type PersonMove, type SimEvent, type SimPerson } from '@/lib/simulate';
 import { lastName, type Corner } from '@/lib/versus';
 import { DIALS, dialEffects, dialSummary, type DialValues } from '@/lib/dials';
@@ -98,6 +100,30 @@ export function SimulatePanel({
   const [prompt, setPrompt] = useState('');
   const [asking, setAsking] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [reported, setReported] = useState<{ id: string; text: string } | null>(null);
+  const { session } = useAuth();
+  const cache = useQueryClient();
+  // Questions people typed are public (Most asked, shared links): anyone can hide one, signed-in people report it too.
+  const reportable = scenario && (scenario.origin === 'prompt' || scenario.origin === 'versus') && /^[0-9a-f-]{36}$/i.test(scenario.id);
+  const report = async (s: Scenario) => {
+    const what = session ? 'Hide this question and report it? Three reports take it down for everyone.' : 'Hide this question on this device? Sign in to report it as well.';
+    const yes = Platform.OS === 'web'
+      ? window.confirm(what)
+      : await new Promise<boolean>((done) =>
+          Alert.alert('Report question', what, [
+            { text: 'Cancel', style: 'cancel', onPress: () => done(false) },
+            { text: session ? 'Report' : 'Hide', style: 'destructive', onPress: () => done(true) },
+          ], { cancelable: true, onDismiss: () => done(false) }),
+        );
+    if (!yes) return;
+    try {
+      await reportScenario(s.id, !!session);
+      setReported({ id: s.id, text: session ? 'Thanks. The question is hidden for you and reported.' : 'The question is hidden on this device.' });
+    } catch (e) {
+      setReported({ id: s.id, text: (e as Error).message });
+    }
+    void cache.invalidateQueries({ queryKey: ['world-most-asked'] });
+  };
   // The question last sent, and whether its answer is the film on the globe: then the composer narrows and the seeker
   // opens beside it. Typing in the composer again closes the seeker.
   const [sent, setSent] = useState<{ q: string; id: string } | null>(null);
@@ -218,6 +244,12 @@ export function SimulatePanel({
               </Caption>
             </Pressable>
           ))}
+          {reportable && (
+            <Pressable accessibilityRole="button" onPress={() => void report(scenario)} style={styles.source}>
+              <Caption style={{ color: color.action }}>Report or hide this question</Caption>
+            </Pressable>
+          )}
+          {reported?.id === scenario.id && <Caption>{reported.text}</Caption>}
         </View>
       )}
     </>

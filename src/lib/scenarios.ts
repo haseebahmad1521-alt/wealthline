@@ -9,6 +9,7 @@ import reference from '@/data/sim-reference.json';
 import { effectiveFit, REFERENCE, type Links } from '@/lib/factor-data';
 import { GAMMA, parseMarkets } from '../../supabase/functions/_shared/polymarket.ts';
 import type { SimFit } from '@/lib/simulate';
+import { getItem, setItem } from '@/lib/device-store';
 import { db } from '@/lib/supabase';
 import type { Empire } from '@/lib/world';
 
@@ -97,10 +98,35 @@ export function useMostAsked() {
     staleTime: 10 * 60_000,
     queryFn: async () => {
       const since = new Date(Date.now() - 7 * 864e5).toISOString();
+      const mine = await hiddenHere();
       const { data, error } = await db().from('world_scenarios').select('*').in('origin', ['prompt', 'versus']).gte('created_at', since).order('asks', { ascending: false }).order('created_at', { ascending: false }).limit(8);
-      return error || !data ? ([] as (Scenario & { asks?: number })[]) : (data as (Row & { asks?: number })[]).map((r) => ({ ...fromRow(r), asks: r.asks }));
+      return error || !data
+        ? ([] as (Scenario & { asks?: number })[])
+        : (data as (Row & { asks?: number })[]).filter((r) => !mine.includes(r.id)).map((r) => ({ ...fromRow(r), asks: r.asks }));
     },
   });
+}
+
+const HIDDEN = 'wl.hidden_questions';
+
+/** Questions this device has hidden (reported or not); the backend hides one for everyone after three reports. */
+async function hiddenHere(): Promise<string[]> {
+  try {
+    const v = JSON.parse((await getItem(HIDDEN)) ?? '[]');
+    return Array.isArray(v) ? v : [];
+  } catch {
+    return [];
+  }
+}
+
+/** Hides a public question on this device and, when signed in, reports it (App Store Guideline 1.2). */
+export async function reportScenario(id: string, signedIn: boolean): Promise<void> {
+  // Keep the newest 200: enough for anyone, small enough for the device store.
+  await setItem(HIDDEN, JSON.stringify([...(await hiddenHere()).filter((x) => x !== id), id].slice(-200)));
+  if (!signedIn) return;
+  const r = await db().from('scenario_reports').insert({ scenario_id: id });
+  // 23505: already reported by this account, which is fine.
+  if (r.error && r.error.code !== '23505') throw new Error('Hidden here, but the report didn’t go through. Try again later.');
 }
 
 /**

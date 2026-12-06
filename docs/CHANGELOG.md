@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Public "What if" questions can be reported or hidden; three reports take one down for everyone.
 - You can delete your account yourself from the Account screen.
 - AI chat is now free for everyone: 5 messages per account, no invite or plan needed. Privacy policy and terms say so.
 - The website footer now has a contact link.
