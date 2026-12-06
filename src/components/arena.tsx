@@ -100,7 +100,7 @@ function Step({ person, place, height, i }: { person: Person; place: number; hei
         </Rise>
         {/* Web: the planet scene draws this step as a 3D pillar running down to Earth; native ends it cleanly. */}
         <Rise i={i} from={height} style={[styles.pedestal, web ? { height } : [metal(place), { height: height + RUN }]]}>
-          {web && <View ref={(el) => void (scene.podium[place - 1] = el as unknown as HTMLElement | null)} style={StyleSheet.absoluteFill} pointerEvents="none" />}
+          {web && <View ref={(el) => void (scene.podium[place - 1] = el as unknown as HTMLElement | null)} onLayout={() => scene.invalidate?.()} style={StyleSheet.absoluteFill} pointerEvents="none" />}
           <Text style={[styles.pedestalText, { lineHeight: height }]}>{place}</Text>
         </Rise>
       </Pressable>
