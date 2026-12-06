@@ -37,8 +37,10 @@
       }
       /* Nothing may make the document itself scrollable: iOS would then move the whole app (and its floating bars)
          under a drag. Scrolling happens inside the screens. */
+      /* clip, not just hidden: a focused field or an automation tool can't scroll the app up inside it either. */
       #root {
         overflow: hidden;
+        overflow: clip;
         display: flex;
         height: 100%;
         flex: 1;

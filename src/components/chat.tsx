@@ -576,7 +576,8 @@ const styles = StyleSheet.create({
   sheet: {
     position: 'absolute',
     borderRadius: radius.lg,
-    overflow: 'hidden',
+    // Web: clip, so focusing the field can never scroll the panel's contents up and bare the backdrop below.
+    overflow: web ? 'clip' : 'hidden',
     backgroundColor: 'rgba(16,18,26,0.92)',
     boxShadow: '0 24px 64px rgba(0,0,0,0.45), 0 2px 8px rgba(0,0,0,0.25), inset 1.5px 1.5px 1px -0.5px rgba(255,255,255,0.3)',
   } as object,
