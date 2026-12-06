@@ -1,5 +1,5 @@
 // Liquid Glass on iOS/Android, for now: a dark system blur under the same tint floor the web uses, so text contrast
-// matches. iOS 26's native glass (expo-glass-effect) replaces this when the native planet lands.
+// matches. iOS 26's native glass replaces this when the native planet lands.
 import { BlurView } from '@react-native-community/blur';
 import type { ReactNode } from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';

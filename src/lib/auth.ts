@@ -1,6 +1,5 @@
 import 'react-native-get-random-values';
-import * as WebBrowser from 'expo-web-browser';
-import { Platform } from 'react-native';
+import { AppState, Linking, Platform } from 'react-native';
 
 import { takeActivation, takeOAuthReturn } from './activation';
 import { getItem, setItem } from './device-store';
@@ -112,13 +111,33 @@ export async function signInWithProvider(provider: Provider): Promise<OAuthResul
   const { data, error } = await db().auth.signInWithOAuth({ provider, options: { redirectTo, skipBrowserRedirect: native } });
   if (error || !data.url) throw new Error('Could not start sign-in. Try again.');
   if (!native) return { status: 'cancelled' }; // the browser is already leaving for the provider
-  const r = await WebBrowser.openAuthSessionAsync(data.url, redirectTo);
-  if (r.type !== 'success') return { status: 'cancelled' };
-  const h = new URLSearchParams(r.url.split('#')[1] ?? '');
+  const back = await providerReturn(data.url, redirectTo);
+  if (!back) return { status: 'cancelled' };
+  const h = new URLSearchParams(back.split('#')[1] ?? '');
   const access_token = h.get('access_token');
   const refresh_token = h.get('refresh_token');
   if (!access_token || !refresh_token) throw new Error('Sign-in was not completed. Try again.');
   return finishOAuth({ access_token, refresh_token });
+}
+
+// shortcut: opens the system browser and waits for the app link back; an in-app auth session (ASWebAuthenticationSession /
+// Custom Tabs) and native Sign in with Apple replace this with TASKS #3.
+function providerReturn(url: string, redirectTo: string): Promise<string | null> {
+  return new Promise((resolve) => {
+    const done = (back: string | null) => {
+      link.remove();
+      focus.remove();
+      resolve(back);
+    };
+    const link = Linking.addEventListener('url', ({ url: back }) => {
+      if (back.startsWith(redirectTo.split('?')[0])) done(back);
+    });
+    // Back in the app without the link (the browser was closed): cancelled, after a moment for a late link to land.
+    const focus = AppState.addEventListener('change', (s) => {
+      if (s === 'active') setTimeout(() => done(null), 1500);
+    });
+    Linking.openURL(url).catch(() => done(null));
+  });
 }
 
 /** Web: finishes a Google / Apple sign-in if this page is the provider's return; null otherwise. */
