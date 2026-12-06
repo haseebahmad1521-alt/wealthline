@@ -4,6 +4,7 @@
   "main": "expo-router/entry",
   "dependencies": {
     "@expo-google-fonts/inter": "^0.4.2",
+    "@expo-google-fonts/material-symbols": "^0.4.51",
     "@expo/ui": "~58.0.22",
     "@react-native-community/blur": "^4.4.1",
     "@supabase/supabase-js": "^2.118.0",
@@ -19,7 +20,6 @@
     "expo-router": "~58.0.25",
     "expo-splash-screen": "~58.0.11",
     "expo-sqlite": "~58.0.13",
-    "expo-symbols": "~58.0.4",
     "expo-system-ui": "~58.0.6",
     "expo-web-browser": "~58.0.6",
     "heroui-native": "^1.0.11",

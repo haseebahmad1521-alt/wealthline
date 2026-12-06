@@ -1,4 +1,3 @@
-import { SymbolView, type SymbolViewProps } from 'expo-symbols';
 import { useFocusEffect } from 'expo-router';
 import { HeaderHeightContext } from 'expo-router/react-navigation';
 import { useCallback, useContext, useRef, useState, type ReactNode } from 'react';
@@ -26,7 +25,7 @@ import { reportScroll, scene, type CameraAngle } from '@/lib/scene';
 import type { LiveStatus } from '@/lib/live';
 import { color, contentWidth, desktopBreakpoint, radius, space, type } from '@/theme';
 
-/** Platform symbol names: SF Symbols on iOS, Material Symbols on Android and web. */
+/** Symbol names. Icon draws the Material Symbols (android/web) name on every platform; the iOS SF Symbol names are unused for now. */
 export type IconName = { ios: string; android: string; web: string };
 export const icons = {
   up: { ios: 'arrowtriangle.up.fill', android: 'arrow_drop_up', web: 'arrow_drop_up' },
@@ -55,15 +54,22 @@ export const icons = {
   replay: { ios: 'arrow.counterclockwise', android: 'replay', web: 'replay' },
 } satisfies Record<string, IconName>;
 
+// Material Symbols code points for the names in use; the font is loaded with Inter in the root layout.
+const glyphs: Record<string, number> = {
+  add: 0xe145, add_box: 0xe146, arrow_drop_down: 0xe5c5, arrow_drop_up: 0xe5c7, arrow_upward: 0xe5d8, auto_awesome: 0xe65f,
+  check: 0xe5ca, chevron_right: 0xe5cc, close: 0xe5cd, done_all: 0xe877, group: 0xe7ef, ios_share: 0xe6b8, leaderboard: 0xf20c,
+  open_in_new: 0xe89e, pause: 0xe034, play_arrow: 0xe037, public: 0xe80b, remove: 0xe15b, replay: 0xe042, rocket_launch: 0xeb9b,
+  search: 0xe8b6, star: 0xe838, tune: 0xe429, warning: 0xe002,
+};
+
 export function Icon({ name, size = 16, tint = color.text }: { name: IconName; size?: number; tint?: string }) {
+  const code = glyphs[name.android];
   return (
-    <SymbolView
-      name={name as SymbolViewProps['name']}
-      size={size}
-      tintColor={tint}
-      accessibilityElementsHidden
-      importantForAccessibility="no"
-    />
+    <View style={{ width: size, height: size }} accessibilityElementsHidden importantForAccessibility="no" aria-hidden>
+      {code ? (
+        <Text style={{ fontFamily: 'MaterialSymbols_400Regular', fontSize: size, lineHeight: size, color: tint }}>{String.fromCharCode(code)}</Text>
+      ) : null}
+    </View>
   );
 }
 
