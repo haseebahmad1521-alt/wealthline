@@ -3,7 +3,7 @@
 import { Link } from 'expo-router';
 import { Chip } from 'heroui-native';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { AccessibilityInfo, Animated, Easing, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { AccessibilityInfo, Animated, Easing, Platform, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { Glass } from '@/components/glass';
 import { Caption, Change, Heading, Icon, Portrait, icons } from '@/components/ui';
@@ -76,6 +76,11 @@ export function RankMove({ places, compact }: { places: number | undefined; comp
   );
 }
 
+// How far the pillars run on below their numbers before they have faded out.
+const RUN = 150;
+const fadeMask = `linear-gradient(to bottom, #000 0, #000 calc(100% - ${RUN + 20}px), transparent 100%)`;
+const fade = Platform.OS === 'web' ? ({ maskImage: fadeMask, WebkitMaskImage: fadeMask } as object) : {};
+
 function Step({ person, place, height, i }: { person: Person; place: number; height: number; i: number }) {
   const money = useMoney();
   const delta = person.net_worth_usd != null && person.prev_net_worth_usd != null ? person.net_worth_usd - person.prev_net_worth_usd : null;
@@ -87,14 +92,15 @@ function Step({ person, place, height, i }: { person: Person; place: number; hei
           <View style={[styles.ring, metal(place), { borderRadius: (size + 8) / 2 }]}>
             <Portrait uri={person.portrait_url} name={person.name} size={size} />
           </View>
-          <Text style={[type.headline, styles.center, { color: color.text }]} numberOfLines={2}>
+          <Text style={[type.headline, styles.center, styles.lifted, { color: color.text }]} numberOfLines={2}>
             {person.name.replace(/ & family$/, '')}
           </Text>
           {person.net_worth_usd != null && <Text style={[type.number, { color: color.text, fontSize: place === 1 ? 18 : 15 }]}>{money.format(person.net_worth_usd)}</Text>}
           {delta === 0 ? <Caption>No change</Caption> : delta != null ? <Change delta={delta} base={person.prev_net_worth_usd!} size={12} compact /> : null}
         </Rise>
-        <Rise i={i} from={height} style={[styles.pedestal, metal(place), { height }]}>
-          <Text style={styles.pedestalText}>{place}</Text>
+        {/* The pillars run on down towards the planet and fade out (web; native ends them cleanly). */}
+        <Rise i={i} from={height} style={[styles.pedestal, metal(place), { height: height + RUN }, fade]}>
+          <Text style={[styles.pedestalText, { lineHeight: height }]}>{place}</Text>
         </Rise>
       </Pressable>
     </Link>
@@ -106,13 +112,11 @@ export function Podium({ people }: { people: Person[] }) {
   const top = people.filter((p) => p.rank != null && p.rank <= 3).sort((a, b) => a.rank! - b.rank!);
   if (top.length < 3) return null;
   return (
-    <Glass style={styles.podiumCard}>
-      <View style={styles.podium} accessibilityRole="list" accessibilityLabel="Top three">
-        <Step person={top[1]} place={2} height={74} i={1} />
-        <Step person={top[0]} place={1} height={104} i={0} />
-        <Step person={top[2]} place={3} height={56} i={2} />
-      </View>
-    </Glass>
+    <View style={styles.podium} accessibilityRole="list" accessibilityLabel="Top three">
+      <Step person={top[1]} place={2} height={74} i={1} />
+      <Step person={top[0]} place={1} height={104} i={0} />
+      <Step person={top[2]} place={3} height={56} i={2} />
+    </View>
   );
 }
 
@@ -245,13 +249,15 @@ const styles = StyleSheet.create({
   section: { gap: space.sm },
   headRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', columnGap: space.sm },
   podiumCard: { paddingTop: space.lg, paddingHorizontal: space.sm, paddingBottom: 0, overflow: 'hidden', borderRadius: radius.lg },
-  podium: { flexDirection: 'row', alignItems: 'flex-end', gap: space.sm },
+  podium: { flexDirection: 'row', alignItems: 'flex-end', gap: space.sm, paddingTop: space.md },
+  // Names now sit straight on space, not on glass.
+  lifted: { textShadowColor: 'rgba(0,0,0,0.85)', textShadowRadius: 6, textShadowOffset: { width: 0, height: 1 } },
   step: { flex: 1, minWidth: 0, alignItems: 'center' },
   stepTop: { alignItems: 'center', gap: 4, paddingHorizontal: 2, paddingBottom: space.sm },
   // A metal frame: the gradient shows in the padding around the portrait.
   ring: { padding: 4 },
-  pedestal: { alignSelf: 'stretch', borderTopLeftRadius: radius.sm, borderTopRightRadius: radius.sm, alignItems: 'center', justifyContent: 'center' },
-  pedestalText: { ...type.title, ...onMetalText, fontSize: 30, lineHeight: 34 },
+  pedestal: { alignSelf: 'stretch', borderTopLeftRadius: radius.sm, borderTopRightRadius: radius.sm, alignItems: 'center' },
+  pedestalText: { ...type.title, ...onMetalText, fontSize: 30 },
   pair: { flexDirection: 'row', gap: space.sm, flexWrap: 'wrap' },
   // 150px basis: two cards side by side from ~330px, stacked on 320px phones.
   moverCell: { flexGrow: 1, flexBasis: 150, minWidth: 150 },

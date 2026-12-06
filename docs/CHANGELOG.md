@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The Rankings podium floats in space: no frame, and the pillars run down towards the planet and fade out.
 - The Versus result now explains why the winner won; the loser turns black and white under solid, tilted dazed stars, and the fight page no longer scrolls into empty space.
 - Versus health bars are now slim and rounded, in each fighter's colour.
 - App Store screenshots for iPhone and iPad, and the store description now mentions free AI chat.
