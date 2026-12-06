@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- After signing in on the web you can download the chat engine once (Wi-Fi recommended): a progress bar shows while it downloads, a notice says when it's ready, and chat then carries on after the free messages by itself. Skip it and a light chat engine (about 160 MB) takes over instead.
 - Chatting on your device, common questions (age, home, nationality, source of wealth, the recorded estimate, rank) are answered straight from the profile instead of by the small AI.
 - On the web, once your free chat messages are used, you can keep chatting with a smaller AI that runs in your browser; the privacy policy says what that downloads.
 - The Rankings podium floats in space: no frame, and the pillars run down towards the planet and fade out.

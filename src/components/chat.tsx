@@ -25,7 +25,8 @@ import { Button, Icon, PortraitZoom, icons, minTouch } from '@/components/ui';
 import { FREE_MESSAGES, useChat, useChatAccess, useFreeLeft, useStatusInterest, type ChatMessage } from '@/lib/chat';
 import { useAuth, type Person } from '@/lib/data';
 import { formatDate, formatTime } from '@/lib/format';
-import { onDevice } from '@/lib/on-device';
+import { useEngine } from '@/components/chat-engine';
+import { engine, onDevice } from '@/lib/on-device';
 import { useKeyboardInset } from '@/lib/keyboard';
 import { greeting, memberName, statusOpener, type Opener } from '@/lib/opener';
 import { portraitAt } from '@/lib/portrait';
@@ -251,10 +252,13 @@ function Thread({
   opener: Opener | null;
   input: React.RefObject<ComponentRef<typeof TextInput> | null>;
 }) {
-  // After the free messages, the web app can carry on with a small model on this device.
-  const [device, setDevice] = useState(false);
-  const chat = useChat(person.id, person.slug, true, device ? person : undefined);
+  // After the free messages the web app carries on with the chat engine on this device: on its own once the full
+  // engine is downloaded, else after "Keep chatting" with the light one.
+  const engineState = useEngine();
   const freeLeft = useFreeLeft();
+  const [chose, setDevice] = useState(false);
+  const device = freeLeft === 0 && (chose || engineState.status === 'ready');
+  const chat = useChat(person.id, person.slug, true, device ? person : undefined);
   const usedUp = freeLeft === 0 && !device;
   // The opener sits after the earlier history and before what's said in this sitting.
   const [openedAt] = useState(() => new Date().toISOString());
@@ -288,7 +292,7 @@ function Thread({
     <>
       <Text style={styles.note}>
         An AI simulation built from {first(person)}’s public words and recent news. It isn’t {first(person)}, and it can be wrong.
-        {device ? ' Now on this device: simpler replies, kept only until you close the chat.' : freeLeft ? ` ${freeLeft} of ${FREE_MESSAGES} free messages left.` : ''}
+        {device ? ' Now on the chat engine on this device: simpler replies, kept only until you close the chat.' : freeLeft ? ` ${freeLeft} of ${FREE_MESSAGES} free messages left.` : ''}
       </Text>
       <ScrollView
         ref={scroll}
@@ -328,7 +332,7 @@ function Thread({
         )}
         {chat.preparing !== null && (
           <Text style={styles.inline} accessibilityLiveRegion="polite" aria-live="polite">
-            Getting the on-device AI ready, {chat.preparing}% downloaded. This happens only once.
+            Getting the chat engine ready, {chat.preparing}% downloaded. This happens only once.
           </Text>
         )}
         {typing && <Typing name={first(person)} person={person} />}
@@ -343,9 +347,15 @@ function Thread({
           <Text style={[styles.inline, { flex: onDevice.supported ? undefined : 1 }]}>
             You’ve used your {FREE_MESSAGES} free messages. Your chats stay here to read.
             {onDevice.supported &&
-              ` You can keep chatting with a smaller AI that runs in this browser: simpler replies, and your messages never leave this device. It downloads once, about ${onDevice.sizeMb} MB.`}
+              ` You can keep chatting with the light chat engine on this device: simpler replies, and your messages never leave it. It downloads once, about ${onDevice.lightMb} MB.`}
           </Text>
-          {onDevice.supported && <Button label="Keep chatting on this device" onPress={() => setDevice(true)} />}
+          {onDevice.supported && <Button label="Keep chatting" onPress={() => setDevice(true)} />}
+          {onDevice.supported &&
+            (engineState.status === 'downloading' ? (
+              <Text style={styles.inline}>The full chat engine is downloading, {engineState.pct}%. Chat carries on with it once it’s ready.</Text>
+            ) : (
+              <Button label={`Get the full chat engine instead (${onDevice.fullMb} MB, Wi-Fi is best)`} variant="secondary" onPress={() => void engine.prepare()} />
+            ))}
         </View>
       ) : paused ? (
         <View style={styles.composer} accessibilityLiveRegion="polite" aria-live="polite">

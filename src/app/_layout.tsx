@@ -17,6 +17,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { TopNav } from '@/components/app-tabs';
 import { PlanetScene } from '@/components/planet/planet-scene';
 
+import { ChatEngineStatus } from '@/components/chat-engine';
 import { CurrencyProvider } from '@/lib/currency';
 import { lastTab } from '@/lib/last-tab';
 import { DataProvider } from '@/lib/data';
@@ -94,6 +95,7 @@ export default function RootLayout() {
           options={{ presentation: 'modal', title: '', headerRight: () => <HeaderLink label="Done" />, ...topNav }}
         />
       </Stack>
+      <ChatEngineStatus />
       </ThemeProvider>
       </CurrencyProvider>
     </DataProvider>

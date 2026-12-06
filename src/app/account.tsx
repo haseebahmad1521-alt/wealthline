@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { confirm as ask } from '@/components/admin/crud';
+import { ChatEngineCard } from '@/components/chat-engine';
 import { InstallCard } from '@/components/install-card';
 import { Body, Button, Caption, Heading, Icon, Screen, Surface, icons, minTouch } from '@/components/ui';
 import {
@@ -267,6 +268,7 @@ export default function Account() {
           {isAdmin && <Button label="Open admin" variant="secondary" onPress={() => router.push('/admin')} />}
           <Button label="Sign out" variant="secondary" onPress={() => void signOut()} />
         </Surface>
+        <ChatEngineCard />
         <NameCard saved={typeof session.user.user_metadata?.first_name === 'string' ? session.user.user_metadata.first_name : ''} />
         <InstallCard />
         <Surface style={styles.card}>
