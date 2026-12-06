@@ -1,10 +1,10 @@
-import { Image } from 'expo-image';
 import { SymbolView, type SymbolViewProps } from 'expo-symbols';
 import { useFocusEffect } from 'expo-router';
 import { HeaderHeightContext } from 'expo-router/react-navigation';
 import { useCallback, useContext, useRef, useState, type ReactNode } from 'react';
 import {
   ActivityIndicator,
+  Image,
   Modal,
   Platform,
   Pressable,
@@ -203,15 +203,23 @@ export function Portrait({ uri, name, size, rounded }: { uri: string | null; nam
   const initials = name.split(/\s+/).map((w) => w[0]).slice(0, 2).join('');
   // A display-sized thumbnail; the original only if the thumbnail can't be had.
   const [full, setFull] = useState(false);
+  // Cover the square but keep the top of the photo (faces), which a plain Image's cover would crop from the centre.
+  const [aspect, setAspect] = useState(1);
+  const w = aspect > 1 ? size * aspect : size;
+  const h = aspect > 1 ? size : size / aspect;
   return uri ? (
-    <Image
-      source={full ? uri : portraitAt(uri, portraitPx(size))}
-      onError={full ? undefined : () => setFull(true)}
-      style={{ width: size, height: size, borderRadius: r, backgroundColor: color.fill }}
-      contentFit="cover"
-      contentPosition="top"
-      accessibilityLabel={`Portrait of ${name}`}
-    />
+    <View style={{ width: size, height: size, borderRadius: r, overflow: 'hidden', backgroundColor: color.fill }}>
+      <Image
+        source={{ uri: full ? uri : portraitAt(uri, portraitPx(size)) }}
+        onError={full ? undefined : () => setFull(true)}
+        onLoad={(e) => {
+          const s = e.nativeEvent.source;
+          if (s?.width && s?.height) setAspect(s.width / s.height);
+        }}
+        style={{ position: 'absolute', top: 0, left: (size - w) / 2, width: w, height: h }}
+        accessibilityLabel={`Portrait of ${name}`}
+      />
+    </View>
   ) : (
     <View style={[styles.initials, { width: size, height: size, borderRadius: r }]}>
       <Text style={[type.headline, { color: color.textSecondary, fontSize: size * 0.36 }]}>{initials}</Text>
@@ -231,7 +239,7 @@ export function PortraitZoom({ uri, name, children }: { uri: string | null; name
       {open && (
         <Modal transparent visible animationType="fade" onRequestClose={() => setOpen(false)}>
           <Pressable accessibilityRole="button" accessibilityLabel="Close portrait" onPress={() => setOpen(false)} style={styles.zoom}>
-            <Image source={portraitAt(uri, 960)} style={styles.zoomImage} contentFit="contain" accessibilityLabel={`Portrait of ${name}`} />
+            <Image source={{ uri: portraitAt(uri, 960) }} style={styles.zoomImage} resizeMode="contain" accessibilityLabel={`Portrait of ${name}`} />
           </Pressable>
         </Modal>
       )}

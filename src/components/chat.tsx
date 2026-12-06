@@ -1,4 +1,3 @@
-import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import {
@@ -7,6 +6,7 @@ import {
   ActivityIndicator,
   Animated,
   Easing,
+  Image,
   Modal,
   Platform,
   Pressable,
@@ -173,7 +173,7 @@ function ChatSheet({
         ]}>
         {/* The card's own colour field, carried into the chat: the blurred portrait under a firmer frost. */}
         {person.portrait_url && (
-          <Image source={portraitAt(person.portrait_url, 120)} style={styles.bg} contentFit="cover" blurRadius={60} accessible={false} />
+          <Image source={{ uri: portraitAt(person.portrait_url, 120) }} style={styles.bg} blurRadius={60} accessible={false} />
         )}
         <View style={[StyleSheet.absoluteFill, styles.frost]} />
         {/* Laid out at the panel's final size so nothing reflows while it grows; it fades in as the card opens. */}

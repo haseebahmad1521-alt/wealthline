@@ -1,8 +1,8 @@
 import { Link, useGlobalSearchParams, usePathname } from 'expo-router';
 import { TabList, TabSlot, TabTrigger, Tabs, type TabTriggerSlotProps, type TabsDescriptor, type TabsSlotRenderOptions } from 'expo-router/ui';
-import { Image } from 'expo-image';
 import { useEffect, useState, type ComponentRef, type Ref } from 'react';
 import {
+  Image,
   Pressable,
   StyleSheet,
   Text,

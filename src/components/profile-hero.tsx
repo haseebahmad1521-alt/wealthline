@@ -1,6 +1,5 @@
-import { Image } from 'expo-image';
 import { useRef, type ComponentRef } from 'react';
-import { Linking, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Image, Linking, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 
 import { ChatEntry } from '@/components/chat';
 import { Icon, Portrait, PortraitZoom, icons, minTouch } from '@/components/ui';
@@ -38,9 +37,8 @@ export function ProfileHero({
       {person.portrait_url && (
         <Image
           // Blurred to a colour field: a small thumbnail is all it needs.
-          source={portraitAt(person.portrait_url, 120)}
+          source={{ uri: portraitAt(person.portrait_url, 120) }}
           style={styles.bg}
-          contentFit="cover"
           blurRadius={desktop ? 80 : 50}
           accessible={false}
         />

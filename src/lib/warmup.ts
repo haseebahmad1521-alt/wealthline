@@ -3,8 +3,8 @@
 // other tabs' queries are warmed and every portrait thumbnail is prefetched, all in idle time. React Query then serves
 // cached data instantly and refreshes it in the background.
 import { useQueryClient } from '@tanstack/react-query';
-import { Image } from 'expo-image';
 import { useEffect } from 'react';
+import { Image } from 'react-native';
 
 import { loadProjects, usePeople } from '@/lib/data';
 import { portraitAt, portraitPx } from '@/lib/portrait';
@@ -29,6 +29,6 @@ export function useWarmup() {
     if (!people) return;
     // The biggest size a list or globe bubble draws covers every small portrait (rows, podium, bubbles).
     const urls = people.flatMap((p) => (p.portrait_url ? [portraitAt(p.portrait_url, portraitPx(80))] : []));
-    idle(() => void Image.prefetch(urls, 'memory-disk').catch(() => undefined));
+    idle(() => urls.forEach((u) => void Image.prefetch(u).catch(() => undefined)));
   }, [people]);
 }

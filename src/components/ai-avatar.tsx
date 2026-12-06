@@ -1,5 +1,4 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet, View } from 'react-native';
+import { Image, Platform, StyleSheet, View } from 'react-native';
 
 import { AI_CEL_FILTER } from '@/components/ai-cel-filter';
 import { Icon, Portrait, icons } from '@/components/ui';
@@ -18,7 +17,7 @@ export function AiAvatar({ uri, name, size }: { uri: string | null; name: string
     <View accessible role="img" accessibilityLabel={`${name}, AI simulation`} style={{ width: size, height: size }}>
       <View style={[styles.clip, { width: size, height: size, borderRadius: size / 2 }]}>
         {baked ? (
-          <Image source={baked} style={{ width: size, height: size }} contentFit="cover" transition={160} />
+          <Image source={{ uri: baked }} style={{ width: size, height: size }} />
         ) : (
           <>
             <View style={Platform.OS === 'web' ? null : styles.tone}>
