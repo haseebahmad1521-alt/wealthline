@@ -99,3 +99,11 @@ Installed Dec 7 (owner asked, after the copyright/likeness caveats). Nothing gen
   owner): Yanai and Graves (aviators back) clearly closer; Clark's face still too lean. The batch recipe so far:
   klein-studio.mjs + TEMPLATE=ref/studio-template-close.png + per-person refs (1-2), wear, look; then 2-3 seeds per
   person for the owner to pick. Next (not started): seeds for Clark, then the owner's go for the batch.
+- ROUNDS 5-6 Dec 7 (owner picked Clark r2, Graves r4, Yanai r2; wanted more weight influence and a bright studio
+  backdrop that stands out, with a soft glow/vignette). ref/studio-template-bright.png = the close face-blanked
+  template with the person cut out via the depth mask and put on a painted pale blue-grey backdrop (white glow behind
+  the head, darker vignette). With only that template klein copied the refs' backgrounds (test-klein6); the prompt now
+  names the backdrop and forbids anything from the refs' backgrounds, and puts body weight first ("never make them
+  slimmer"). test-klein7 (shown to the owner): bright studio for all, Clark heavier (still not as round as his photo).
+  CURRENT RECIPE: TEMPLATE=ref/studio-template-bright.png node klein-studio.mjs <people.json> <out>; per person: slug,
+  seed, refs (1-2 square crops), wear (clothes unlike the refs), look (weight/build first, hair, eyewear or "no glasses").
