@@ -128,3 +128,11 @@ Installed Dec 7 (owner asked, after the copyright/likeness caveats). Nothing gen
   template is now redrawn clean: egg-shaped head at his measured width, neck column, a smooth symmetric body from his
   unblocked side's widths (median-smoothed, widening only, sides capped below the shoulders). Old one kept as
   ref/template-graves-r10.png. Use this redraw for any person whose photo is blocked by objects or arms.
+- BATCH Dec 7 (owner asked: 3 variations per person, picker with regenerate). In pubbi-studio:
+  studio-lib.mjs (upload, run, depth, portrait(p, template, {seed, variant})), template.py (auto template from a depth
+  map: flood fill from a chest point, default 0.5,0.7, neck = narrowest row, head top 0.08W, neck 0.52W, head and body
+  made upright and symmetric; writes -thin -match -thick at body width 0.88/1.0/1.14), batch.mjs (batch/refs/<slug>/
+  -> batch/work/<slug>/depth+templates -> batch/out/<slug>/{thin,match,thick}.png, skips existing; people.json keeps
+  wear, look, seeds, optional `chest` point), server.mjs + picker.html (http://localhost:8095: originals, 3 tiles, Use
+  this -> batch/choices.json, New version = new random seed, change clothes/look and remake all three). ~15-25 s each.
+  A bad outline: set `chest` in people.json and delete batch/work/<slug>. klein-studio.mjs is the older one-off runner.
