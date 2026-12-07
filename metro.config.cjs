@@ -5,6 +5,8 @@ const { getDefaultConfig } = require('@react-native/metro-config');
 // Real path: Windows builds run from a short subst drive (path-length limit) and Metro must see one root.
 const root = require('node:fs').realpathSync.native(__dirname);
 const config = getDefaultConfig(root);
+// The star catalogue (public/planet/stars.bin) is bundled as an asset.
+config.resolver.assetExts.push('bin');
 // Loaded from the real path too, so Uniwind recognises its own files.
 const { withUniwindConfig } = require(require.resolve('uniwind/metro', { paths: [root] }));
 if (root !== __dirname) config.watchFolders = [...config.watchFolders, __dirname];

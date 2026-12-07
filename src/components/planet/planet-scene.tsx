@@ -1,7 +1,7 @@
 // iOS/Android planet, first step of the native port (TASKS 0a): Earth with real day and night on a WebGPU canvas
 // (react-native-webgpu + three.js's WebGPURenderer), the camera hanging where the web scene puts it for the page in
 // view. Same rules as the web scene: the sun direction is real (from the clock), the motion is presentation.
-// Not ported yet: atmosphere, stars, ocean glint, World/visit camera moves, pillars, rocket.
+// Not ported yet: ocean glint, World/visit camera moves, pillars, rocket.
 import { useEffect, useState } from 'react';
 import { AccessibilityInfo, Image, Platform, StyleSheet, View } from 'react-native';
 import { Canvas, useCanvasRef } from 'react-native-webgpu';
@@ -9,8 +9,10 @@ import * as THREE from 'three/webgpu';
 import { dot, exp, max, mix, normalize, normalWorld, positionWorld, pow, smoothstep, texture, uniform, cameraPosition, vec3 } from 'three/tsl';
 
 import { ANGLES, scene as sceneState } from '@/lib/scene';
-import { latLngToUnit, subsolarPoint } from '@/lib/sun';
+import { greenwichSiderealDeg, latLngToUnit, subsolarPoint } from '@/lib/sun';
 import { color } from '@/theme';
+
+import { atmosphereMaterial, skyMaterial, starSprites, sunMaterial } from './planet-nodes';
 
 const RAD = Math.PI / 180;
 const FOV = 40;
@@ -20,14 +22,20 @@ const LIMB_Y = [-0.6, 0.7] as const;
 const ROLL = [0, -9] as const;
 const DRIFT_DEG = 22;
 const DRIFT_PERIOD_S = 360;
+const HAZE = [0.0, 1.3] as const;
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
-/** A bundled JPEG as a texture: fetch hands back the file as a Blob, the native createImageBitmap decodes it. */
-async function loadTexture(source: number) {
+/** A bundled file through fetch. Release Android keeps bundled assets as resources (images in drawable, the rest in
+ * raw); the blob handler reads them through the content resolver. */
+function fetchAsset(source: number, folder: 'drawable' | 'raw') {
   let uri = Image.resolveAssetSource(source)?.uri ?? '';
-  // Release Android keeps bundled images as resources; the blob handler reads them through the content resolver.
-  if (Platform.OS === 'android' && !uri.includes(':')) uri = `android.resource://no.arctim.wealthline/drawable/${uri}`;
-  const blob = await (await fetch(uri)).blob();
+  if (Platform.OS === 'android' && !uri.includes(':')) uri = `android.resource://no.arctim.wealthline/${folder}/${uri}`;
+  return fetch(uri);
+}
+
+/** A bundled JPEG as a texture: the native createImageBitmap decodes the Blob. */
+async function loadTexture(source: number) {
+  const blob = await (await fetchAsset(source, 'drawable')).blob();
   const bitmap = await createImageBitmap(blob);
   const t = new THREE.Texture(bitmap as unknown as HTMLImageElement);
   t.colorSpace = THREE.SRGBColorSpace;
@@ -77,9 +85,10 @@ export function PlanetScene() {
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(FOV, canvas.clientWidth / canvas.clientHeight, 0.01, 400);
 
-    const [day, night] = await Promise.all([
+    const [day, night, milkyWay] = await Promise.all([
       loadTexture(require('../../../public/planet/day-2k.jpg')),
       loadTexture(require('../../../public/planet/night-2k.jpg')),
+      loadTexture(require('../../../public/planet/milkyway-2k.jpg')),
     ]);
     let sun = sunVector(Date.now());
     const sunDir = uniform(sun.vec.clone());
@@ -104,7 +113,26 @@ export function PlanetScene() {
     material.colorNode = col;
     const earth = new THREE.Mesh(new THREE.SphereGeometry(1, 96, 64), material);
     earth.rotation.y = -Math.PI / 2; // as on web: texture's 0° meridian on +Z
-    scene.add(earth);
+
+    const haze = uniform(0);
+    const gmst = uniform(greenwichSiderealDeg(Date.now()) * RAD);
+    const atmosphere = new THREE.Mesh(earth.geometry, atmosphereMaterial(sunDir));
+    atmosphere.scale.setScalar(1.055);
+    const sky = new THREE.Mesh(new THREE.SphereGeometry(200, 32, 16), skyMaterial(milkyWay, gmst, haze, sunDir));
+    sky.renderOrder = -1;
+    const sunQuad = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), sunMaterial());
+    sunQuad.scale.setScalar(70);
+    scene.add(sky, earth, atmosphere, sunQuad);
+    // Stars after Earth, so the planet hides those behind it. No stars is a quieter sky, not a failure.
+    let stars: THREE.Sprite | undefined;
+    fetchAsset(require('../../../public/planet/stars.bin'), 'raw')
+      .then((r) => r.arrayBuffer())
+      .then((buf) => {
+        stars = starSprites(buf, canvas.width / (canvas.clientWidth || canvas.width), haze, sunDir);
+        stars.renderOrder = 1;
+        scene.add(stars);
+      })
+      .catch((e) => console.warn('Stars failed', e));
 
     const angle = { ...ANGLES[sceneState.angle] };
     const Y_UP = new THREE.Vector3(0, 1, 0);
@@ -123,6 +151,7 @@ export function PlanetScene() {
       if (now - sunAt > 60_000) {
         sun = sunVector(now);
         sunDir.value.copy(sun.vec);
+        gmst.value = greenwichSiderealDeg(now) * RAD;
         sunAt = now;
       }
       const w = canvas.clientWidth;
@@ -150,6 +179,14 @@ export function PlanetScene() {
       camera.up.copy(up).multiplyScalar(Math.cos(theta)).addScaledVector(f0, -Math.sin(theta));
       camera.lookAt(f0.copy(pos).add(fwd));
       camera.rotateZ((lerp(ROLL[0], ROLL[1], e) + angle.roll) * RAD);
+      haze.value = lerp(HAZE[0], HAZE[1], e);
+      sky.position.copy(camera.position);
+      if (stars) {
+        stars.position.copy(camera.position);
+        stars.rotation.y = -gmst.value;
+      }
+      sunQuad.position.copy(camera.position).addScaledVector(sunDir.value, 150);
+      sunQuad.quaternion.copy(camera.quaternion);
       renderer.render(scene, camera);
       context.present();
     };

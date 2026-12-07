@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Android: the planet now has its glowing atmosphere, horizon haze, the Milky Way and real stars.
 - Android: the real Earth, with day and night from the actual sun position, now turns behind the app as on the web. The Android app now needs Android 8.0 or newer.
 - Android: every portrait on the World globe shows now, and the What if play button no longer covers the caption under the globe.
 - Podium name blocks now cast a soft round shadow onto the pillar top they stand on, tilting with it.
