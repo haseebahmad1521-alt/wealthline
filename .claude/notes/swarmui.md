@@ -1,0 +1,24 @@
+# SwarmUI + MOSS-Image Edit on E:\ (read when working on AI portraits)
+
+Installed Dec 7 (owner asked, after the copyright/likeness caveats). Nothing generated yet: the first run waits for the owner's go.
+
+- SwarmUI v0.9.8.4 at E:\TOOLS\SwarmUI (git clone, built with dotnet 8: src/bin/live_release/SwarmUI.exe).
+  Start: `E:\TOOLS\SwarmUI\launch-windows.bat` (opens the browser, LaunchMode web) or
+  `src/bin/live_release/SwarmUI.exe --launch_mode none --port 7801`. UI http://localhost:7801. Stop: API ShutdownServer.
+- ComfyUI backend at E:\TOOLS\SwarmUI\dlbackend\comfy (portable, git master 237920dcc, torch 2.14.1+cu130, sees the
+  RTX 5080 as sm_120). Registered as Swarm backend 0 (self-start, port 7821); it started fine Dec 7.
+- Swarm's installer failed at extraction (couldn't start launchtools/7z/win/7za.exe although it exists), so the rest
+  was done by hand: 7za extract, git fetch/checkout master/pull, pip requirements, backend via AddNewBackend/EditBackend,
+  Data/Settings.fds IsInstalled true. The VC++ runtime was already installed.
+- Models (Comfy-Org/MOSS-Image, Apache-2.0):
+  Models/diffusion_models/MOSS/moss_image_sft_int8_convrot.safetensors (5.4 GB, size matches; Swarm sees it as "MOSS Image"),
+  Models/Lora/MOSS/moss_image_edit_lora_rank_64_bf16.safetensors (297 MB; Swarm shows no class for it),
+  Models/VAE/Flux/flux2-vae.safetensors (from Comfy-Org/flux2-dev; Swarm's expected sha256 d64f3a68…c4b5),
+  Models/text_encoders/qwen3.5_9b_int8_convrot.safetensors (9.7 GB; was still downloading at the handover; Swarm's
+  expected sha256 32e37874…025a). Check both with sha256sum; if the download broke, rerun curl with `-C -`.
+- "MOSS-Image Edit" is not an official checkpoint: it is the community LoRA chinoll/Moss-Image-Edit (no license stated
+  on its card), repackaged by Comfy-Org. Up to 4 reference images.
+- Swarm's Generate tab does NOT use it (its docs: MOSS has no native editing). Use Swarm's Comfy Workflow tab with
+  E:\TOOLS\SwarmUI\workflows\moss-image-edit.json (Comfy's official template, file names changed to ours). Its core node
+  is TextEncodeMOSSImageEdit (comfy_extras/nodes_moss_image.py) with Autogrow image inputs and the VAE for reference latents.
+- VRAM 16 GB: model int8 5.4 GB + text encoder int8 9.7 GB; Comfy offloads the encoder after encoding. Not run yet.
