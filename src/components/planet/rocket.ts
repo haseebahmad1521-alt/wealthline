@@ -437,8 +437,9 @@ export function createRocket(): Rocket {
       const u = (i / PUFFS + (motion ? scroll : 0)) % 1;
       if (u < p.u) reroll(p);
       p.u = u;
-      const d = L * 0.1 + length * u ** 1.5;
-      let r = L * 0.055 + (d - L * 0.1) * 0.11;
+      // Starts tiny inside the engine bell (owner, Dec 7), so the column grows straight out of the muzzle.
+      const d = -L * 0.03 + length * u ** 1.5;
+      let r = L * 0.012 + (d + L * 0.03) * 0.11;
       if (motion) r *= 1 + 0.14 * Math.sin(t * p.wobble + p.phase);
       // The growing tip rounds off instead of stopping in a flat cut.
       r *= Math.min(1, Math.max(0, (reach - d) / (r * 1.5 + 1e-6)));
