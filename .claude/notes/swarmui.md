@@ -124,3 +124,7 @@ Installed Dec 7 (owner asked, after the copyright/likeness caveats). Nothing gen
   cluttered (flagpole, arm), so his right side is mirrored. Prompt now says the grey shape is their own outline
   (weight sentence dropped; old prompt kept in klein-studio.r9.mjs). Result: builds match the originals, no longer
   too wide; but all face front: the 0.06 shear does not make the turned-shoulder pose (try rotating the silhouette).
+- ROUND 10b Dec 7 (test-klein12, shown): owner liked round 10 but Graves' body was mangled by the flagpole. His
+  template is now redrawn clean: egg-shaped head at his measured width, neck column, a smooth symmetric body from his
+  unblocked side's widths (median-smoothed, widening only, sides capped below the shoulders). Old one kept as
+  ref/template-graves-r10.png. Use this redraw for any person whose photo is blocked by objects or arms.
