@@ -147,3 +147,4 @@ Installed Dec 7 (owner asked, after the copyright/likeness caveats). Nothing gen
 - STUDIO PAGE Dec 7 (late): restore.py refills empty boxes from ComfyUI's kept outputs (last 3 per person sorted by
   body width). Find (another) photo = Commons search or pasted link -> /api/ref replaces refs, rebuilds outline and
   vision notes, queues 3 new pictures. Restarting server.mjs empties the queue: press Generate everyone after.
+- SPEED Dec 7: ImageScaleToTotalPixels for refs + template at 0.25 MP (refMp in portrait()) halves the time; 512 px output looks warmer and softer, keep 1024.
