@@ -87,9 +87,6 @@ export const LIFT = web ? 60 : 0;
 // The vanishing point is under the middle pillar, so the side columns lean in like the pillars do.
 const TILT = '-9deg';
 const VANISH = 120;
-/** Web: a soft shadow on the 3D pillar's top, under the name block standing on it. */
-export const Blob = () => (web ? <View pointerEvents="none" style={styles.blob} /> : null);
-
 /** Web: a dark pill keeps the bottom line of a name block readable where it hovers over the pale metal top. */
 export const Pill = ({ children }: { children: ReactNode }) => <View style={web ? styles.pill : null}>{children}</View>;
 
@@ -118,7 +115,6 @@ function Step({ person, place, height, i, shift, big }: { person: Person; place:
         </Rise>
         {/* Web: the planet scene draws this step as a 3D pillar running down to Earth; native ends it cleanly. */}
         <Rise i={i} from={height} style={[styles.pedestal, web ? [styles.narrow, { height }] : [metal(place), { height: height + RUN }]]}>
-          <Blob />
           {web && <View ref={(el) => void (scene.podium[place - 1] = el as unknown as HTMLElement | null)} onLayout={() => scene.invalidate?.()} style={StyleSheet.absoluteFill} pointerEvents="none" />}
           {!web && <Text style={[styles.pedestalText, { lineHeight: height }]}>{place}</Text>}
         </Rise>
@@ -286,7 +282,6 @@ const styles = StyleSheet.create({
   pedestal: { alignSelf: 'stretch', borderTopLeftRadius: radius.sm, borderTopRightRadius: radius.sm, alignItems: 'center' },
   narrow: { alignSelf: 'center', width: '72%', maxWidth: 130 },
   pill: { backgroundColor: 'rgba(0,0,0,0.78)', borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 },
-  blob: { position: 'absolute', top: -11, left: '27%', right: '27%', height: 22, borderRadius: 999, backgroundColor: 'rgba(0,0,0,0.5)', filter: 'blur(5px)' },
   pedestalText: { ...type.title, ...onMetalText, fontSize: 30 },
   pair: { flexDirection: 'row', gap: space.sm, flexWrap: 'wrap' },
   // 150px basis: two cards side by side from ~330px, stacked on 320px phones.

@@ -5,7 +5,7 @@ import { Link } from '@/lib/nav';
 import { useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { Blob, leanBack, Pill, LIFT, metal, ON_METAL, Rise } from '@/components/arena';
+import { leanBack, Pill, LIFT, metal, ON_METAL, Rise } from '@/components/arena';
 import { Glass } from '@/components/glass';
 import { NewsList } from '@/components/news';
 import { Caption, Change, Heading, Portrait } from '@/components/ui';
@@ -39,7 +39,6 @@ function Step({ project, owner, place, height, i, shift }: { project: Project; o
         </Rise>
         {/* Web: the planet scene draws this step as a 3D pillar (slots 3–5, after the Rankings podium). */}
         <Rise i={i} from={height} style={[styles.pedestal, web ? styles.narrow : metal(place), { height }]}>
-          <Blob />
           {web && <View ref={(el) => void (scene.podium[2 + place] = el as unknown as HTMLElement | null)} onLayout={() => scene.invalidate?.()} style={StyleSheet.absoluteFill} pointerEvents="none" />}
           {!web && <Text style={[styles.pedestalText]}>{place}</Text>}
         </Rise>

@@ -21,13 +21,11 @@ const play: IconName = { ios: 'play.fill', android: 'play_arrow', web: 'play_arr
 /** Room the floating pill takes at the top of the page. */
 const BAND = minTouch + space.sm * 2;
 
-/** Keeps page content clear of the pill (Screen adds its own gap after it). iOS already insets scroll content for the
- * status bar; Android adds it here. */
+/** Keeps page content clear of the pill (Screen adds its own gap and the status bar inset). */
 export function TickerSpace() {
   const { ticker } = useTicker();
-  const top = useSafeAreaInsets().top;
   if (!ticker?.items.length) return null;
-  return <View style={{ height: BAND - space.lg + (Platform.OS === 'android' ? top : 0) }} />;
+  return <View style={{ height: BAND - space.lg }} />;
 }
 
 function useReducedMotion() {

@@ -22,6 +22,7 @@ import { direction, formatDate, formatTime, percent } from '@/lib/format';
 import { portraitAt, portraitPx } from '@/lib/portrait';
 import { monogramSvg } from '@/lib/monogram';
 import { SvgXml } from 'react-native-svg';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useMoney } from '@/lib/currency';
 import { reportScroll, scene, type CameraAngle } from '@/lib/scene';
 import type { LiveStatus } from '@/lib/live';
@@ -82,7 +83,9 @@ export function Screen({ children, scroll = true, angle = 'home' }: { children: 
   const floatingBar = Platform.OS === 'web' && useWindowDimensions().width < desktopBreakpoint;
   // Under a transparent header (profiles, account): start below it; content then scrolls up beneath its frost.
   const header = useContext(HeaderHeightContext) ?? 0;
-  const content = [styles.screenContent, header > 0 && { paddingTop: header + space.md }, floatingBar && { paddingBottom: 112 }];
+  // iOS insets scroll content for the status bar itself (contentInsetAdjustmentBehavior); Android needs it here.
+  const statusBar = Platform.OS === 'android' ? useSafeAreaInsets().top : 0;
+  const content = [styles.screenContent, { paddingTop: (header > 0 ? header : statusBar) + space.md }, floatingBar && { paddingBottom: 112 }];
   // Tabs stay mounted, each with its own scroll: when this screen comes back into view, the camera returns to its spot.
   const at = useRef({ y: 0, max: 0, viewport: 0 });
   useFocusEffect(

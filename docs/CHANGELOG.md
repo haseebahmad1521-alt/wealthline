@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- Podium name blocks now cast a soft round shadow onto the pillar top they stand on, tilting with it.
+- Android: portraits load again everywhere, and page titles no longer sit under the status bar.
 - The Android app now builds and runs as a plain React Native app without Expo; country names on the World map come from the app's own list.
 - Podium pillars are solid now and fade into the blue haze of the atmosphere instead of turning see-through, so the rocket smoke no longer shows through them; while you scroll, their far ends trail behind a little for depth.
 - Projects: the rocket now rises in from the bottom edge and leaves past the top right, trailing a solid column of round, shaded smoke puffs that glow yellow and orange near the engine.

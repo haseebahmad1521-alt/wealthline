@@ -111,6 +111,29 @@ void main() {`)
     return label;
   });
 
+  // A soft round shadow lying on each top disc, under the name block standing there: part of the pillar, so it tilts
+  // into an ellipse with the top (owner, Dec 7; a page-drawn blob stayed a flat pill).
+  const SHADOW = 0.7;
+  const shadowGeo = new THREE.PlaneGeometry(SHADOW, SHADOW).rotateX(-Math.PI / 2);
+  const sc = document.createElement('canvas');
+  sc.width = sc.height = 64;
+  const sg = sc.getContext('2d')!;
+  const grad = sg.createRadialGradient(32, 32, 0, 32, 32, 32);
+  grad.addColorStop(0, 'rgba(0,0,0,0.6)');
+  grad.addColorStop(0.5, 'rgba(0,0,0,0.35)');
+  grad.addColorStop(1, 'rgba(0,0,0,0)');
+  sg.fillStyle = grad;
+  sg.fillRect(0, 0, 64, 64);
+  const shadowMap = new THREE.CanvasTexture(sc);
+  const shadows = meshes.map((mesh) => {
+    const s = new THREE.Mesh(shadowGeo, new THREE.MeshBasicMaterial({ map: shadowMap, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
+    s.frustumCulled = false;
+    s.renderOrder = 1;
+    // A child of the pillar: the plane sits in its top face, and the x/z scale (the width) sizes it.
+    mesh.add(s);
+    return s;
+  });
+
   const UPRIGHT = new THREE.Vector3(0, 1, 0);
   const earth = new THREE.Vector3();
   const a = new THREE.Vector3();
@@ -151,7 +174,7 @@ void main() {`)
       }
       mesh.visible = labels[i].visible = true;
       const mat = mesh.material as THREE.MeshStandardMaterial;
-      mat.opacity = labels[i].material.opacity = show;
+      mat.opacity = labels[i].material.opacity = shadows[i].material.opacity = show;
       mat.transparent = show < 0.999;
       toCam(r.left, r.top, depth, left, vp, camera);
       toCam(r.right, r.top, depth, right, vp, camera);
@@ -192,6 +215,9 @@ void main() {`)
         l.material.dispose();
       });
       labelGeo.dispose();
+      shadows.forEach((s) => s.material.dispose());
+      shadowMap.dispose();
+      shadowGeo.dispose();
       env.dispose();
     },
   };
