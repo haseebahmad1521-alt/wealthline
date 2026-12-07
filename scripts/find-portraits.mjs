@@ -185,14 +185,14 @@ async function review() {
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 function page(rows) {
   const cards = rows.map((r, i) => `<section><h2>${esc(r.name)}${r.replaces ? ' <small>(replaces current)</small>' : ''}</h2><div class=row>
-${r.candidates.map((c, j) => `<label><input type=radio name=p${i} value=${j}${j === 0 ? ' checked' : ''}><img loading=lazy src="${esc(c.url)}" alt="${esc(r.name)} candidate ${j + 1}"><span>${esc(c.source)} | ${esc(c.license)}<br><a href="${esc(c.page)}" target=_blank rel=noopener>${esc(c.file).slice(0, 60)}</a></span></label>`).join('\n')}
-<label class=none><input type=radio name=p${i} value=-1${r.candidates.length ? '' : ' checked'}><span>None of these</span></label></div></section>`).join('\n');
+${r.candidates.map((c, j) => `<label><input type=radio name=p${i} value=${j}><img loading=lazy src="${esc(c.url)}" alt="${esc(r.name)} candidate ${j + 1}"><span>${esc(c.source)} | ${esc(c.license)}<br><a href="${esc(c.page)}" target=_blank rel=noopener>${esc(c.file).slice(0, 60)}</a></span></label>`).join('\n')}
+<label class=none><input type=radio name=p${i} value=-1 checked><span>None of these</span></label></div></section>`).join('\n');
   return `<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Portrait review</title>
 <style>body{font:15px system-ui;margin:16px;background:#fbfbfd;color:#1d1d1f}section{border-bottom:1px solid #ddd;padding:8px 0}h2{font-size:17px;margin:4px 0}
 .row{display:flex;gap:10px;overflow-x:auto}label{width:170px;flex:none;border:3px solid transparent;border-radius:12px;padding:4px;cursor:pointer}
 label:has(input:checked){border-color:#0071e3;background:#e8f1fc}label input{display:block}img{width:160px;height:200px;object-fit:cover;object-position:top;border-radius:8px;background:#eee}
 span{font-size:12px;word-break:break-all}.none{width:110px}button{position:sticky;top:8px;font-size:16px;padding:10px 18px;border-radius:12px;border:0;background:#0071e3;color:#fff;z-index:1}</style>
-<button onclick="save()">Save choices</button> Pick one photo per person (blue frame = chosen), or "None of these".
+<button onclick="save()">Save choices</button> Every person starts on "None of these" (many hits are a different person with the same name): pick only photos that really show them.
 ${cards}
 <script>const rows=${JSON.stringify(rows).replace(/</g, '\\u003c')};
 function save(){const pick=rows.map((r,i)=>{const v=+document.querySelector('input[name=p'+i+']:checked').value;return v<0?null:{slug:r.slug,name:r.name,...r.candidates[v]}}).filter(Boolean);
