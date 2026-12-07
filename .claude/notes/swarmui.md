@@ -136,3 +136,4 @@ Installed Dec 7 (owner asked, after the copyright/likeness caveats). Nothing gen
   wear, look, seeds, optional `chest` point), server.mjs + picker.html (http://localhost:8095: originals, 3 tiles, Use
   this -> batch/choices.json, New version = new random seed, change clothes/look and remake all three). ~15-25 s each.
   A bad outline: set `chest` in people.json and delete batch/work/<slug>. klein-studio.mjs is the older one-off runner.
+- Writing Windows paths from Python in a bash heredoc: \b, \r, \t turn into control characters; use forward slashes.
