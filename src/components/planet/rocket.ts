@@ -157,7 +157,40 @@ const lineFragment = /* glsl */ `
   }
 `;
 
-const SMOKE = 96;
+// The exhaust column (owner, Dec 7): one instanced low-poly sphere per puff, lit like a cartoon cloud. A soft band
+// splits a sunlit side from a lavender shadow side so each puff reads as round, and the hot puffs at the nozzle glow
+// yellow to orange on their own. Opaque with depth, so the overlapping puffs make one near-solid column.
+const columnVertex = /* glsl */ `
+  attribute vec3 aColor;
+  attribute float aHeat;
+  varying vec3 vColor;
+  varying float vHeat;
+  varying vec3 vNormal;
+  void main() {
+    vColor = aColor;
+    vHeat = aHeat;
+    // Instances are only scaled uniformly and moved, so the sphere's own normal turned by the view is enough.
+    vNormal = normalize(mat3(modelViewMatrix) * normal);
+    gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.0);
+  }
+`;
+const columnFragment = /* glsl */ `
+  uniform vec3 sun;
+  uniform vec3 shade;
+  varying vec3 vColor;
+  varying float vHeat;
+  varying vec3 vNormal;
+  void main() {
+    vec3 n = normalize(vNormal);
+    float lit = smoothstep(-0.15, 0.55, dot(n, sun));
+    // A little light round the edge facing the camera's side, so the dark side never goes flat.
+    float rim = pow(1.0 - abs(n.z), 3.0) * 0.18;
+    vec3 c = mix(vColor * shade, vColor, lit) + rim * vColor;
+    gl_FragColor = vec4(mix(c, vColor, vHeat), 1.0);
+  }
+`;
+
+const PUFFS = 72;
 
 const smooth = (a: number, b: number, x: number) => {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
@@ -170,8 +203,13 @@ const SPACE = new THREE.Color(0x141a26);
 const GROUND = new THREE.Color(0x3a4a5e);
 const NIGHT = new THREE.Color(0x0a0d14);
 const veil = new THREE.Color();
-const SMOKE_DAY = new THREE.Color(0.94, 0.95, 0.97);
-const SMOKE_NIGHT = new THREE.Color(0.32, 0.36, 0.44);
+const SMOKE_DAY = new THREE.Color(0.96, 0.96, 0.98);
+const SMOKE_NIGHT = new THREE.Color(0.3, 0.33, 0.42);
+const SHADE_DAY = new THREE.Color(0.62, 0.62, 0.8); // lavender shadow side, as in a painted sky
+const SHADE_NIGHT = new THREE.Color(0.55, 0.58, 0.72);
+const FIRE = new THREE.Color(1, 0.88, 0.42); // right behind the nozzle
+const EMBER = new THREE.Color(1, 0.56, 0.2); // a little further back, before it cools to smoke
+const tint = new THREE.Color();
 const LINES = 6;
 
 /** mu: cosine of the sun's height over the ground below (−1 … 1); alt: 0 low … 1 at the top of the climb. */
@@ -211,6 +249,7 @@ export function createRocket(): Rocket {
     blending: THREE.AdditiveBlending,
     transparent: true,
     depthWrite: false,
+    depthTest: false, // over the solid smoke column, which starts inside the flame
     side: THREE.DoubleSide,
   });
   const plumeGeo = (radius: number, length: number) => {
@@ -232,7 +271,6 @@ export function createRocket(): Rocket {
   bloom.renderOrder = 2;
   body.add(bloom);
 
-  // Smoke: spawned at the nozzle in camera space, left behind (down and to the right), growing and fading.
   const puffTex = spriteTexture('puff');
   const quad = new THREE.PlaneGeometry(1, 1);
   const makePuffs = (count: number, fragment: string, blending: THREE.Blending, tint: THREE.Color) => {
@@ -256,16 +294,41 @@ export function createRocket(): Rocket {
     mesh.frustumCulled = false;
     return { mesh, alpha };
   };
-  const smokeTint = new THREE.Color(0.94, 0.95, 0.97);
-  const smoke = makePuffs(SMOKE, puffFragment, THREE.NormalBlending, smokeTint);
+  const smokeTint = new THREE.Color().copy(SMOKE_DAY);
+  const columnUniforms = { sun: { value: new THREE.Vector3(0, 1, 0) }, shade: { value: new THREE.Color().copy(SHADE_DAY) } };
+  const columnGeo = new THREE.IcosahedronGeometry(1, 2);
+  const colors = new THREE.InstancedBufferAttribute(new Float32Array(PUFFS * 3), 3);
+  const heats = new THREE.InstancedBufferAttribute(new Float32Array(PUFFS), 1);
+  colors.setUsage(THREE.DynamicDrawUsage);
+  heats.setUsage(THREE.DynamicDrawUsage);
+  columnGeo.setAttribute('aColor', colors);
+  columnGeo.setAttribute('aHeat', heats);
+  // Same pass as the hull (transparent, fully opaque, writing depth) so the atmosphere shell never cuts through it.
+  const column = new THREE.InstancedMesh(
+    columnGeo,
+    new THREE.ShaderMaterial({ uniforms: columnUniforms, vertexShader: columnVertex, fragmentShader: columnFragment, transparent: true, depthWrite: true }),
+    PUFFS,
+  );
+  column.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  column.frustumCulled = false;
   const lines = makePuffs(LINES, lineFragment, THREE.AdditiveBlending, new THREE.Color(1, 1, 1));
   const cloud = makePuffs(1, puffFragment, THREE.NormalBlending, new THREE.Color(1, 1, 1));
-  smoke.mesh.renderOrder = 1; // over the planet, under the flame
-  group.add(smoke.mesh, lines.mesh, cloud.mesh);
+  column.renderOrder = 1; // over the planet, under the flame
+  group.add(column, lines.mesh, cloud.mesh);
 
-  const puffs = Array.from({ length: SMOKE }, () => ({ age: 1, life: 1, x: 0, y: 0, z: 0, vx: 0, vy: 0, size: 0 }));
+  // Each slot rides the conveyor from the nozzle back; it gets a new sideways offset and wobble each time it wraps.
+  const slots = Array.from({ length: PUFFS }, () => ({ u: 0, side: 0, wobble: 0, phase: 0 }));
+  const reroll = (p: (typeof slots)[number]) => {
+    p.side = Math.random() - 0.5;
+    p.wobble = 1.2 + Math.random() * 1.6;
+    p.phase = Math.random() * 6.3;
+  };
+  slots.forEach(reroll);
+  let scroll = 0;
+  let grown = 0; // 0 … 1: how far the column has grown out of the nozzle since the rocket appeared
+  let lastMix = 0;
+  let leaving = false;
   const streaks = Array.from({ length: LINES }, () => ({ age: 1, life: 1, x: 0, y: 0, len: 0, width: 0, strength: 0 }));
-  let spawn = 0;
   let streakAt = 0;
   let cloudAt = 6;
   const sweep = { age: 1, life: 0.7, y: 0 };
@@ -287,7 +350,12 @@ export function createRocket(): Rocket {
 
   function update(dt: number, now: number, mix: number, aspect: number, fovDeg: number, sunDirView: THREE.Vector3, reduce: boolean, light: RocketLight) {
     group.visible = mix > 0.002;
-    if (!group.visible) return;
+    if (!group.visible) {
+      grown = 0;
+      leaving = false;
+      lastMix = 0;
+      return;
+    }
     const t = now / 1000;
     const hh = DEPTH * Math.tan((fovDeg / 2) * (Math.PI / 180));
     const hw = hh * aspect;
@@ -295,15 +363,19 @@ export function createRocket(): Rocket {
     // a little smaller where the screen is narrow, so it never crowds a phone.
     const L = Math.min(hh * 0.42, hw * 0.5);
     const eased = mix * mix * (3 - 2 * mix);
-    // Flies in from and out past the right edge of the screen (owner, Dec 6): off screen by half way, so it leaves at once
-    // instead of lingering while the next page comes in.
-    const off = Math.min((1 - mix) * 2, 1) ** 0.7 * (hw * 0.3 + L * 2.2);
+    // Rises in along its own line from below the bottom edge and leaves along it past the top right (owner, Dec 7): a
+    // rocket never backs up. Off screen by half way, so it leaves at once instead of lingering while the next page comes in.
+    if (mix > lastMix + 1e-4) leaving = false;
+    else if (mix < lastMix - 1e-4) leaving = true;
+    lastMix = mix;
+    const away = Math.min((1 - mix) * 2, 1) ** 0.7 * (leaving ? hh * 0.6 + L * 1.4 : hh * 1.7 + L * 1.4) / Math.cos(LEAN);
+    const off = (leaving ? 1 : -1) * away;
     // The camera follows the rocket loosely: a slow wander of a few percent of the view so it never sits pinned.
     const wx = reduce ? 0 : hw * (0.05 * Math.sin(t * 0.083) + 0.025 * Math.sin(t * 0.191 + 1.3));
     const wy = reduce ? 0 : hh * (0.04 * Math.sin(t * 0.067 + 2.1) + 0.02 * Math.sin(t * 0.157));
     // Shifted back along its lean so the steeper tilt keeps the nose on screen at phone widths.
     const back = L * 0.45;
-    craft.position.set(hw * 0.7 + off + wx + Math.sin(LEAN) * back, hh * 0.58 + wy - Math.cos(LEAN) * back * 0.4, -DEPTH);
+    craft.position.set(hw * 0.7 - Math.sin(LEAN) * off + wx + Math.sin(LEAN) * back, hh * 0.58 + Math.cos(LEAN) * off + wy - Math.cos(LEAN) * back * 0.4, -DEPTH);
     craft.rotation.set(0, 0, LEAN);
     craft.scale.setScalar(L);
     // Floaty: two summed sines of yaw and roll so the hull turns in the light (none under reduced motion).
@@ -328,8 +400,10 @@ export function createRocket(): Rocket {
     fill.intensity = 0.35 + 0.45 * day;
     veil.copy(AIR).multiplyScalar(0.07 * air * (0.3 + 0.7 * day));
     for (const m of mats) m.emissive.copy(veil);
-    // Smoke is lit by the same sun: white by day, a dim blue-grey at night (the flame still lights it near the nozzle).
+    // Smoke is lit by the same sun: white by day, a dim blue-grey at night (the hot puffs still glow near the nozzle).
     smokeTint.copy(SMOKE_NIGHT).lerp(SMOKE_DAY, 0.2 + 0.8 * day);
+    columnUniforms.shade.value.copy(SHADE_NIGHT).lerp(SHADE_DAY, day);
+    columnUniforms.sun.value.copy(sunDirView).normalize();
 
     const flicker = reduce ? 1 : 0.85 + 0.15 * Math.sin(t * 37) * Math.sin(t * 23);
     plumeUniforms.time.value = reduce ? 0 : t;
@@ -348,55 +422,45 @@ export function createRocket(): Rocket {
     const dirX = axis.x / flat;
     const dirY = axis.y / flat;
 
-    // Smoke.
+    // The column: puffs spaced along the exhaust line from the nozzle to past the bottom edge, denser and smaller near
+    // the nozzle, sliding back as the rocket outruns them. It grows out of the nozzle when the rocket appears.
     const motion = !reduce;
     if (motion) {
-      spawn += dt * 26 * eased;
-      for (const s of puffs) {
-        if (spawn < 1) break;
-        if (s.age < s.life) continue;
-        spawn -= 1;
-        // Born at the nozzle exit and shot straight back along the exhaust, spreading a little to either side.
-        const spread = (Math.random() - 0.5) * 0.22;
-        const speed = L * (1.9 + Math.random() * 0.8);
-        s.age = 0;
-        s.life = 1.8 + Math.random() * 1.2;
-        s.x = nozzle.x + axis.x * L * 0.02;
-        s.y = nozzle.y + axis.y * L * 0.02;
-        s.z = nozzle.z + axis.z * L * 0.02;
-        s.vx = (dirX - dirY * spread) * speed;
-        s.vy = (dirY + dirX * spread) * speed;
-        s.size = L * (0.1 + Math.random() * 0.08);
-      }
-      spawn = Math.min(spawn, 2);
-    }
-    for (let i = 0; i < SMOKE; i++) {
-      const s = puffs[i];
-      if (motion) s.age += dt;
-      const k = s.age / s.life;
-      if (!motion || k >= 1) {
-        smoke.mesh.setMatrixAt(i, hide());
-        smoke.alpha.setX(i, 0);
+      scroll = (scroll + dt * 0.35) % 1;
+      grown = Math.min(1, grown + dt / 1.2);
+    } else grown = 1;
+    // Long enough to run off the bottom or left edge, so the far end is never seen.
+    const length = Math.max(L * 3, (nozzle.y + hh * 1.3) / Math.max(-dirY, 0.2) + L);
+    const reach = length * (1 - (1 - grown) ** 2);
+    for (let i = 0; i < PUFFS; i++) {
+      const p = slots[i];
+      const u = (i / PUFFS + (motion ? scroll : 0)) % 1;
+      if (u < p.u) reroll(p);
+      p.u = u;
+      const d = L * 0.1 + length * u ** 1.5;
+      let r = L * 0.055 + (d - L * 0.1) * 0.11;
+      if (motion) r *= 1 + 0.14 * Math.sin(t * p.wobble + p.phase);
+      // The growing tip rounds off instead of stopping in a flat cut.
+      r *= Math.min(1, Math.max(0, (reach - d) / (r * 1.5 + 1e-6)));
+      if (r <= 0) {
+        column.setMatrixAt(i, hide());
         continue;
       }
-      const drag = Math.exp(-dt * 1.1);
-      s.vx *= drag;
-      s.vy *= drag;
-      // Once the burst slows, the trail keeps sliding back along the exhaust (the rocket outruns it).
-      const vx = s.vx + dirX * L * 0.4;
-      const vy = s.vy + dirY * L * 0.4;
-      s.x += vx * dt;
-      s.y += vy * dt;
-      const size = s.size * (1 + k * 3.5);
-      // Stretched along its motion while fast, rounding out as it slows (owner, Nov 2).
-      const stretch = 1 + Math.min(1.2, Math.hypot(vx, vy) / (L * 2.2));
-      q.setFromAxisAngle(Z, Math.atan2(vy, vx));
-      smoke.mesh.setMatrixAt(i, m4.compose(pos.set(s.x, s.y, s.z), q, scl.set(size * stretch, size, 1)));
-      // Thin inside the flame, thickest just past its tip, then a long fade out.
-      smoke.alpha.setX(i, Math.min(k * 6, 1) * (1 - k) * (1 - k) * 0.95 * eased);
+      const sway = p.side * r * 1.0;
+      column.setMatrixAt(
+        i,
+        m4.compose(pos.set(nozzle.x + dirX * d - dirY * sway, nozzle.y + dirY * d + dirX * sway, nozzle.z - r * 0.2), q.identity(), scl.setScalar(r)),
+      );
+      // Yellow behind the nozzle, orange a little later, then smoke.
+      const hot = 1 - smooth(L * 0.15, L * 0.6, d);
+      const ember = 1 - smooth(L * 0.35, L * 1.3, d);
+      tint.copy(smokeTint).lerp(EMBER, ember * 0.85).lerp(FIRE, hot);
+      colors.setXYZ(i, tint.r, tint.g, tint.b);
+      heats.setX(i, Math.max(hot, ember * 0.6) * eased);
     }
-    smoke.mesh.instanceMatrix.needsUpdate = true;
-    smoke.alpha.needsUpdate = true;
+    column.instanceMatrix.needsUpdate = true;
+    colors.needsUpdate = true;
+    heats.needsUpdate = true;
 
     // Motion lines: 3–6 thin streaks whooshing past along the rocket's own angle, nose end to tail end.
     if (motion && now / 1000 > streakAt) {
