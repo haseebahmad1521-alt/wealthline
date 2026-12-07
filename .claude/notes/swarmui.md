@@ -149,3 +149,5 @@ Installed Dec 7 (owner asked, after the copyright/likeness caveats). Nothing gen
   vision notes, queues 3 new pictures. Restarting server.mjs empties the queue: press Generate everyone after.
 - SPEED Dec 7: ImageScaleToTotalPixels for refs + template at 0.25 MP (refMp in portrait()) halves the time; 512 px output looks warmer and softer, keep 1024.
 - SETTINGS Dec 8: batch/settings.json (style, size, steps, refMp) set from the page bar, read per picture in variant(); STYLES in studio-lib; p.prompt and p.negative per person (negative -> CLIPTextEncode + CFG 2, weak against the positive eyewear sentence); the name is in the prompt.
+
+ARM BANDS (Dec 8): template.py build(..., arms=True) draws a lighter band down each body side. Tested on Chesky, Musk, Duffield (seeds 42, 7): no visible change; arms follow the reference photo pose (crossed arms, full body), not the template. Default stays off. Broken templates (head detection fails, scale 3-4: Horowitz, Gilbert, Kurtz) cause the grey ghost shapes, a separate fix.
