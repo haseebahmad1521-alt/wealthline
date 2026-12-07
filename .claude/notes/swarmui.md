@@ -44,3 +44,11 @@ Installed Dec 7 (owner asked, after the copyright/likeness caveats). Nothing gen
 - Licenses checked on Hugging Face Dec 7: FLUX.2 klein 4B Apache-2.0 (ok), klein 9B non-commercial (no),
   Qwen-Image-Edit-2511 Apache-2.0 (ok; recommended next, Swarm supports it natively: fp8mixed + lightx2v Lightning LoRA),
   Qwen-Image 2.1 research-only (no). Offered to the owner: Qwen Edit 2511 first, klein 4B as fallback; not started.
+- Depth test (Dec 7): moss_image_color_depth_control LoRA downloaded (Models/Lora/MOSS); MoGe 3 vitl (MIT) in
+  dlbackend/comfy/ComfyUI/models/geometry_estimation. depthmap.mjs made ref/studio-depth.png from an AI-only generic
+  portrait (test-1/jack-clark.png, no real person), blurred to ref/studio-depth-soft.png (pose/framing only).
+  studio-depth.mjs = studio.mjs + depth LoRA + MOSSImageControl (env END, default 0.6). First run (test-depth/) was still
+  going at the handover and very slow: VRAM full (16 GB), >10 min for 3. If test-depth/ is empty, rerun
+  `node studio-depth.mjs test-people.json test-depth` in the background, then build test-depth/review.jpg (ref | edit only | edit+pose).
+- C: is nearly full (owner): no temp files on C:. Scratch now E:\TOOLS\scratch (pf/ = portrait lookups). ComfyUI's pip
+  cache points at E:\TOOLS\pip-cache (python_embeded\pip.ini); the old 8.7 GB C: pip cache was purged.
