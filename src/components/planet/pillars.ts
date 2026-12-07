@@ -24,6 +24,15 @@ const MAX_RUN = 14;
 const ANCHOR = 0.35;
 const DRIFT = 0.35;
 const BOX_FADE = [0.25, 0.7];
+// Once scrolled far enough, the pillar tops stick just above the screen's top edge (share of the screen height), so the
+// pillars stay in the background for the rest of the page instead of scrolling away (owner, Dec 7).
+const STICK = -0.04;
+// Close to Earth (owner, Dec 7): the pillars take the planet's light. Over the night side the studio reflection dims to
+// NIGHT_ENV of itself and at least NIGHT_FOG of the night haze covers the whole pillar, so they sink to the dark side's
+// colour instead of shining.
+const ENV = 1.6;
+const NIGHT_ENV = 0.08;
+const NIGHT_FOG = 0.75;
 // Vertex rows along the length, so the haze can hold off near the top.
 const ROWS = 12;
 // Segments round the cylinder: enough for a smooth rim on a wide desktop pillar.
@@ -67,8 +76,10 @@ export function createPillars(renderer: THREE.WebGLRenderer): Pillars {
   for (let i = 0; i < ys.count; i++) fog[i] = smooth(FADE[0], FADE[1], -ys.getY(i));
   geo.setAttribute('fog', new THREE.BufferAttribute(fog, 1));
   const haze = { value: new THREE.Color() };
+  const fogMin = { value: 0 };
   const addHaze = (shader: THREE.WebGLProgramParametersWithUniforms) => {
     shader.uniforms.haze = haze;
+    shader.uniforms.fogMin = fogMin;
     shader.vertexShader = shader.vertexShader
       .replace('void main() {', `attribute float fog;
 varying float vFog;
@@ -76,18 +87,19 @@ void main() {
   vFog = fog;`);
     shader.fragmentShader = shader.fragmentShader
       .replace('void main() {', `uniform vec3 haze;
+uniform float fogMin;
 varying float vFog;
 void main() {`)
       // After tone mapping and the sRGB step, so the bright metal doesn't wash the haze out (haze is sRGB too).
       .replace('#include <colorspace_fragment>', `#include <colorspace_fragment>
-  gl_FragColor.rgb = mix(gl_FragColor.rgb, haze, vFog);`);
+  gl_FragColor.rgb = mix(gl_FragColor.rgb, haze, max(vFog, fogMin));`);
   };
 
   // One set for the Rankings podium, one for Projects (scene.podium 0–2 and 3–5).
   const meshes = [...MEDAL, ...MEDAL].map((tone) => {
     const m = new THREE.Mesh(
       geo,
-      new THREE.MeshStandardMaterial({ color: tone, metalness: 0.75, roughness: 0.28, envMap: env, envMapIntensity: 1.6, transparent: true }),
+      new THREE.MeshStandardMaterial({ color: tone, metalness: 0.75, roughness: 0.28, envMap: env, envMapIntensity: ENV, transparent: true }),
     );
     // Transparent only while the whole set fades with another view; otherwise opaque, writing depth.
     m.material.onBeforeCompile = addHaze;
@@ -199,13 +211,17 @@ void main() {`)
     sun.target.position.set(0, 0, 0);
     // Day or night under the camera: the sun's height over the ground straight below.
     const mu = -a.dot(sunDirView) / Math.max(sunDirView.length(), 1e-6);
-    haze.value.copy(HAZE_NIGHT).lerp(HAZE_DAY, Math.min(Math.max((mu + 0.08) / 0.33, 0), 1)).lerp(SPACE, 1 - smooth(0, 0.5, cover(vp, camera))).convertLinearToSRGB();
+    const day = Math.min(Math.max((mu + 0.08) / 0.33, 0), 1);
+    const near = smooth(0, 0.5, cover(vp, camera));
+    haze.value.copy(HAZE_NIGHT).lerp(HAZE_DAY, day).lerp(SPACE, 1 - near).convertLinearToSRGB();
+    fogMin.value = near * (1 - day) * NIGHT_FOG;
+    const envIntensity = ENV * (1 - near * (1 - day) * (1 - NIGHT_ENV));
     const lag = Math.min(scroll * LAG, vp.h * MAX_LAG);
     meshes.forEach((mesh, i) => {
       // A tab that isn't showing keeps its layout but is visibility: hidden.
       const el = show > 0.01 ? els[i] : null;
       const r = el && getComputedStyle(el).visibility !== 'hidden' ? el.getBoundingClientRect() : undefined;
-      if (!r || r.width < 1 || r.bottom < -vp.h || r.top > vp.h * 2) {
+      if (!r || r.width < 1 || r.top > vp.h * 2) {
         mesh.visible = labels[i].visible = false;
         return;
       }
@@ -213,8 +229,10 @@ void main() {`)
       const mat = mesh.material as THREE.MeshStandardMaterial;
       mat.opacity = labels[i].material.opacity = shadows[i].material.opacity = show;
       mat.transparent = show < 0.999;
-      toCam(r.left, r.top, depth, left, vp, camera);
-      toCam(r.right, r.top, depth, right, vp, camera);
+      mat.envMapIntensity = envIntensity;
+      const top = Math.max(r.top, vp.h * STICK);
+      toCam(r.left, top, depth, left, vp, camera);
+      toCam(r.right, top, depth, right, vp, camera);
       const width = left.distanceTo(right);
       // Up the pillar = halfway between away from Earth and the screen's up, so the pillars run down the screen rather than
       // back behind the planet (owner, Dec 6); across = the screen's x, squared off against it; front = towards the camera.
