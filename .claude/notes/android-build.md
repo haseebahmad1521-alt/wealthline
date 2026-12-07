@@ -13,3 +13,5 @@
 - Hermes lacks Intl.DisplayNames (use src/lib/country-names.ts) and has a read-only URL (index.js loads InitializeCore,
   then react-native-url-polyfill; keep that order).
 - Long Gradle runs get cut off by Pubbi restarts: run them in the background and log to a file.
+- react-native-svg's <Image> on Android loads unreliably (most globe bubbles stayed empty, onLoad never reached JS): draw photos as RN views (Portrait) over the Svg instead.
+- Emulator network can be down after a cold boot ("Couldn't load this."): `adb shell svc wifi disable/enable` and `svc data` fixes it. Animations off (`settings put global *_animation_scale 0`) stops the globe spin for tap tests; set them back to 1.
