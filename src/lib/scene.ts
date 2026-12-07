@@ -56,8 +56,10 @@ type SceneState = {
   /** The same for any point in Earth-radius units (`latLngToUnit` axes), e.g. above the surface. `facing` < 0 when
    * Earth hides it, fading through 0 at the limb. */
   projectPoint: ((x: number, y: number, z: number) => Projected) | null;
-  /** Web: podium steps, 0–2 Rankings and 3–5 Projects (first place first); the planet scene draws 3D pillars under them. */
+  /** Web: podium steps, 0â€“2 Rankings and 3â€“5 Projects (first place first); the planet scene draws 3D pillars under them. */
   podium: (HTMLElement | null)[];
+  /** The page's scroll position in px (the pillars' parallax). */
+  scroll: number;
   /** Ask for a frame now (the loop pauses under reduced motion); set by the planet scene. */
   invalidate: (() => void) | null;
 };
@@ -77,6 +79,7 @@ export const scene: SceneState = {
   project: null,
   projectPoint: null,
   podium: [],
+  scroll: 0,
   invalidate: null,
 };
 
@@ -105,6 +108,7 @@ export const useChromeHidden = () => useSyncExternalStore(subscribeChrome, () =>
  */
 export function reportScroll(y: number, max: number, viewport: number, now = performance.now(), jump = false) {
   const progress = max > 1 ? Math.min(Math.max(y / max, 0), 1) : 0;
+  scene.scroll = Math.max(y, 0);
   if (jump) {
     // Another screen came into view at its own scroll position: no spin, and the bars come back.
     last = { y, t: now };

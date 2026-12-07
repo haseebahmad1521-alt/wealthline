@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Podium pillars are solid now and fade into the blue haze of the atmosphere instead of turning see-through, so the rocket smoke no longer shows through them; while you scroll, their far ends trail behind a little for depth.
 - Projects: the rocket now rises in from the bottom edge and leaves past the top right, trailing a solid column of round, shaded smoke puffs that glow yellow and orange near the engine.
 - People without a free photo get their own avatar: a colour of their own, a soft blurred head-and-shoulders shadow and their initials, instead of plain grey initials.
 - Eight more people have a real photo, and logos, a coat of arms, a building and a magazine cover shown in place of a person are gone.
