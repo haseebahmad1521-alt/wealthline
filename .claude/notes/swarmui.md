@@ -41,3 +41,6 @@ Installed Dec 7 (owner asked, after the copyright/likeness caveats). Nothing gen
   Next idea: Comfy-Org's MOSS color/depth control LoRA (loras/moss_image_color_depth_control.safetensors, 313 MB, not
   downloaded) with one studio depth map, combined with the edit LoRA. Identity models (InstantID/PuLID) mostly rely on
   insightface, which is licensed non-commercial.
+- Licenses checked on Hugging Face Dec 7: FLUX.2 klein 4B Apache-2.0 (ok), klein 9B non-commercial (no),
+  Qwen-Image-Edit-2511 Apache-2.0 (ok; recommended next, Swarm supports it natively: fp8mixed + lightx2v Lightning LoRA),
+  Qwen-Image 2.1 research-only (no). Offered to the owner: Qwen Edit 2511 first, klein 4B as fallback; not started.
