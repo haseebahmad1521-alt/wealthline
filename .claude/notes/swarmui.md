@@ -62,3 +62,10 @@ Installed Dec 7 (owner asked, after the copyright/likeness caveats). Nothing gen
 - pubbi-studio/qwen-studio.mjs (written, not run yet): picture 1(-2) = person refs, last picture = the studio template
   ref/studio-pose-source.png (AI-made generic portrait) for backdrop, light, pose and framing; cfg 1, 8 steps, euler
   simple, shift 3. Run `node qwen-studio.mjs test-people.json test-qwen`, then a review sheet: ref | MOSS edit | Qwen.
+- FLUX.2 klein 4B (owner asked Dec 7, Apache-2.0, ungated): downloading Models/diffusion_models/Flux2/flux-2-klein-4b-fp8.safetensors
+  (4070624520 B, from black-forest-labs/FLUX.2-klein-4b-fp8) and Models/text_encoders/qwen_3_4b.safetensors (from
+  Comfy-Org/z_image_turbo split_files/text_encoders/qwen_3_4b_fp8_mixed.safetensors; Swarm sha256 72450b19…8f15).
+  Uses the Flux 2 VAE already there. Both Qwen and klein curls were running at the handover (they die with the
+  session): resume with `curl -sSL -C - -o <file> <url>`. pubbi-studio/klein-studio.mjs written (Comfy klein edit
+  template wiring: ReferenceLatent chain on prompt and ConditioningZeroOut, CFGGuider 1, Flux2Scheduler 8 steps), not run.
+  Run `node klein-studio.mjs test-people.json test-klein`, then one review sheet: ref | MOSS edit | Qwen | klein.
