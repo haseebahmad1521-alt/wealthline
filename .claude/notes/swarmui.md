@@ -69,3 +69,13 @@ Installed Dec 7 (owner asked, after the copyright/likeness caveats). Nothing gen
   session): resume with `curl -sSL -C - -o <file> <url>`. pubbi-studio/klein-studio.mjs written (Comfy klein edit
   template wiring: ReferenceLatent chain on prompt and ConditioningZeroOut, CFGGuider 1, Flux2Scheduler 8 steps), not run.
   Run `node klein-studio.mjs test-people.json test-klein`, then one review sheet: ref | MOSS edit | Qwen | klein.
+- KLEIN RESULTS Dec 7 (shown to the owner): klein 4B downloaded and verified (model 4070624520 B; text encoder sha256
+  72450b19…8f15 matches). klein-studio.mjs runs 25-40 s per image. With a template that has a face, klein copies that
+  face for everyone (test-klein). With ref/studio-template-noface.png (head blanked grey) + prompt "the grey blur is a
+  placeholder" (test-klein2): identical pose/framing/backdrop for all, new clothes, faces redrawn; Yanai reads as him,
+  Graves plausible, Clark only partly. Best approach so far. Next ideas: second ref per person, seeds to pick from.
+  test-klein2/review.jpg column labels are wrong (middle = face template, right = blanked template).
+- Qwen-Image-Edit-2511: all downloads finished (model 20533762817 B, encoder 9384670680 B, VAE, Lightning LoRA);
+  sha256 of the VAE/encoder not checked yet (Swarm: VAE a70580f0…3d1f, encoder cb5636d8…c0b4). qwen-studio.mjs not run;
+  run it with TEMPLATE=ref/studio-template-noface.png. Both scripts write model names via String.raw: check for a
+  form-feed (^L in `cat -A`) after any python/bash edit of these files.
