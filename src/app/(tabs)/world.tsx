@@ -564,6 +564,8 @@ export default function World() {
               </View>
             ) : (
             <Surface style={[styles.globeCard, desktop && styles.globeCardWide]}>
+              {/* The film's controls sit over the globe only, not over the caption below it. */}
+              <View>
               <Globe
                 size={globeSize}
                 sites={view === 'places' ? sites : []}
@@ -581,6 +583,7 @@ export default function World() {
                 }
               />
               {simOn && sim && <SimOverlay notes={film.notes} tick={tick} length={film.length} month={month} start={sim.run_date ?? null} playing={playing} onPlay={playPause} onScrub={scrub} ending={frames[frames.length - 1] ?? null} months={sim.months} title={sim.title} money={money.format} score={score} finalScore={finalScore} quiet={sim.origin === 'dials' && !playing} guess={guess} asking={asking} onGuess={onGuess} verdict={verdict} onShare={onShare} followUps={followUps} onContinue={continueWith} replays={replays} onReplay={replay} />}
+              </View>
               <Caption style={styles.globeNote}>
                 {view === 'places'
                   ? 'Drag to turn. Places from Wikidata; brighter, quicker rings mean the company’s share price moved in the last 30 minutes.'

@@ -4,12 +4,12 @@
 // site", "this company's price moved today" or "money flows this way"; it never stands in for data.
 import { geoDistance, geoGraticule10, geoOrthographic, geoPath } from 'd3-geo';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { AccessibilityInfo, PanResponder, View } from 'react-native';
-import Svg, { Circle, ClipPath, Defs, G, Image as SvgImage, Path, Rect, SvgXml, Text as SvgText } from 'react-native-svg';
+import { AccessibilityInfo, PanResponder, Pressable, View } from 'react-native';
+import Svg, { Circle, G, Path, Rect, Text as SvgText } from 'react-native-svg';
+
+import { Portrait } from '@/components/ui';
 
 import { countryShape, land, type LatLng } from '@/lib/geo';
-import { portraitAt, portraitPx } from '@/lib/portrait';
-import { monogramSvg } from '@/lib/monogram';
 import type { SiteKind } from '@/lib/world';
 import { color } from '@/theme';
 
@@ -261,32 +261,32 @@ export function Globe({
       const ty = y + d / 2 - 4;
       if (!tags.some((t) => Math.abs(t.x - x) < (t.w + w) / 2 + 2 && Math.abs(t.y - ty) < 18)) tags.push({ key: m.key, x, y: ty, w, text, tint, dashed: !!ch.projected });
     }
+    // Portraits are RN views over the SVG: react-native-svg's Image left most bubbles empty on Android.
+    const sw = tint ? 2.5 : on ? 2 : 1;
+    const box = d + 4 + sw;
     return (
-      <G key={m.key} opacity={(faded ? 0.45 : 1) * (m.dim ? 0.35 : 1) * m.vis} onPress={onSelect ? () => onSelect(m.key) : undefined}>
-        <Circle cx={x} cy={y} r={d / 2 + 2} fill={color.surface} stroke={tint ?? (on ? color.action : color.hairline)} strokeWidth={tint ? 2.5 : on ? 2 : 1} strokeDasharray={ch?.projected ? '4 3' : undefined} />
-        {m.uri ? (
-          <>
-            <Defs>
-              <ClipPath id={`clip-${m.key}`}>
-                <Circle cx={x} cy={y} r={d / 2} />
-              </ClipPath>
-            </Defs>
-            <SvgImage href={portraitAt(m.uri, portraitPx(d))} x={x - d / 2} y={y - d / 2} width={d} height={d} preserveAspectRatio="xMidYMin slice" clipPath={`url(#clip-${m.key})`} />
-          </>
-        ) : (
-          // No free portrait: the same monogram avatar as everywhere else in the app.
-          <>
-            <Defs>
-              <ClipPath id={`clip-${m.key}`}>
-                <Circle cx={x} cy={y} r={d / 2} />
-              </ClipPath>
-            </Defs>
-            <G clipPath={`url(#clip-${m.key})`}>
-              <SvgXml xml={monogramSvg(m.label, `n${m.key}`)} x={x - d / 2} y={y - d / 2} width={d} height={d} />
-            </G>
-          </>
-        )}
-      </G>
+      <Pressable
+        key={m.key}
+        disabled={!onSelect}
+        onPress={onSelect ? () => onSelect(m.key) : undefined}
+        accessibilityLabel={m.label}
+        style={{
+          position: 'absolute',
+          left: x - box / 2,
+          top: y - box / 2,
+          width: box,
+          height: box,
+          borderRadius: box / 2,
+          borderWidth: sw,
+          borderColor: tint ?? (on ? color.action : color.hairline),
+          borderStyle: ch?.projected ? 'dashed' : 'solid',
+          backgroundColor: color.surface,
+          alignItems: 'center',
+          justifyContent: 'center',
+          opacity: (faded ? 0.45 : 1) * (m.dim ? 0.35 : 1) * m.vis,
+        }}>
+        <Portrait uri={m.uri} name={m.label} size={d} />
+      </Pressable>
     );
   });
 
@@ -305,7 +305,9 @@ export function Globe({
         {flows}
         {rings}
         {pulseRings}
-        {pins}
+      </Svg>
+      {pins}
+      <Svg width={size} height={size} style={{ position: 'absolute', left: 0, top: 0 }} pointerEvents="none">
         {tags.map((t) => (
           <G key={`tag-${t.key}`} pointerEvents="none">
             <Rect x={t.x - t.w / 2} y={t.y} width={t.w} height={16} rx={8} fill={color.surface} stroke={t.tint} strokeWidth={1} strokeDasharray={t.dashed ? '3 2' : undefined} />
