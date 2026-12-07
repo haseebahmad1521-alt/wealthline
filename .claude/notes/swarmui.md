@@ -29,3 +29,9 @@ Installed Dec 7 (owner asked, after the copyright/likeness caveats). Nothing gen
   Run: `cd E:/TOOLS/SwarmUI/pubbi-studio && node studio.mjs test-people.json test-1` (refs in pubbi-studio/ref).
 - Comfy model names are Windows paths with a backslash (`MOSS\moss_image_...`): write them as String.raw in JS, since a
   bash heredoc turned `\f` into a form feed. The edit node's images input keys are `images.image_0`, `images.image_1`.
+- RESULTS Dec 7 (pubbi-studio/test-1..3, test-sanity, test-edit): the pipeline works (sanity: "change only the tie to
+  red" returns the exact photo with a red tie), but the edit LoRA keeps identity ONLY by keeping the source pixels.
+  "New portrait, keep only the face" (3 prompt variants, latent at ref size, square refs) gave the same generic face for
+  everyone. A true edit (background + clothes only) keeps the person but is a derivative of that photo: fine from free
+  photos (credit the photographer), not from Getty/AP refs. Truly new likenesses would need a face-identity model.
+- sanity.mjs = studio.mjs with a per-person `instruction` field (edit-people.json, sanity.json). Each image ~55-70 s.
