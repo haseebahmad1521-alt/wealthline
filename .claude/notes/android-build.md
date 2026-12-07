@@ -16,3 +16,4 @@
 - react-native-svg's <Image> on Android loads unreliably (most globe bubbles stayed empty, onLoad never reached JS): draw photos as RN views (Portrait) over the Svg instead.
 - Emulator network can be down after a cold boot ("Couldn't load this."): `adb shell svc wifi disable/enable` and `svc data` fixes it. Animations off (`settings put global *_animation_scale 0`) stops the globe spin for tap tests; set them back to 1.
 - three.js needs @babel/plugin-transform-class-static-block in babel.config.js (static class blocks); without it Metro fails at createBundleReleaseJsAndAssets.
+- Owner's phone (Wi-Fi debugging): pair by QR, not code (codes expire before they arrive). QR text `WIFI:T:ADB;S:wl-pair;P:417263;;`, then `adb pair <ip:port of _adb-tls-pairing wl-pair>` from `adb mdns services`, then `adb connect` its _adb-tls-connect address.
