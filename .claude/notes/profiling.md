@@ -13,3 +13,11 @@
   real GPU: 120 fps in every mode. Software rendering (--disable-gpu, weak-GPU stand-in): lens + blur 46/49 fps, blur only 46/45,
   no backdrop 58/43 (idle/scroll). The SVG lens costs nothing over the blur; the blur costs about 20% idle on a weak GPU. Not worth cutting.
 - Gotcha: an A/B override must target only the glass elements (mark them first); `* { backdrop-filter }` blurs every element and drops to 4 fps.
+- Phone, web (Dec 7, Pixel 7 Pro, Chrome, 411x794 at 2.625x, buffer 554x1071): 58-60 fps on Rankings (top, mid, bottom,
+  scrolling), World and Projects (also scrolling) once the page has settled; p95 16.8 ms, render CPU 0.5-1.8 ms, 5-35 draw
+  calls, 7-42k triangles, no long tasks. Dips to 47-48 fps only while a page is still loading (data, textures). Nothing to cut.
+- Recipe: Chrome on the phone opens http://<PC LAN IP>:8097 (dev server with --bypass-lock and the live env), then
+  `adb forward tcp:9223 localabstract:chrome_devtools_remote` and `node .claude/notes/phone-prof.mjs 9223 .claude/notes/planet-prof.js`
+  (navigates by Page.navigate; tab clicks over CDP don't switch pages). GPU timer queries are unavailable there ('n/a').
+- Native planet on the phone: not measured yet. Plan: arm64 release APK, then frame times of the WebGPU SurfaceView via
+  `adb shell dumpsys SurfaceFlinger --latency <layer>` (find the layer with `--list`); gfxinfo only sees the UI thread.
