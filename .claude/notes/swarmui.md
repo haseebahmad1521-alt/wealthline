@@ -35,3 +35,9 @@ Installed Dec 7 (owner asked, after the copyright/likeness caveats). Nothing gen
   everyone. A true edit (background + clothes only) keeps the person but is a derivative of that photo: fine from free
   photos (credit the photographer), not from Getty/AP refs. Truly new likenesses would need a face-identity model.
 - sanity.mjs = studio.mjs with a per-person `instruction` field (edit-people.json, sanity.json). Each image ~55-70 s.
+- MiniMax H3 Image: RULED OUT Dec 7. Its license excludes the EU, UK, US and Korea, including displaying outputs there,
+  and needs written permission above $1M revenue. Download stopped; only its VAE (Models/VAE/MiniMax, 1.2 GB) landed.
+- Owner, Dec 7: faces and framing still too close to the originals; wants one fixed pose and framing for everyone.
+  Next idea: Comfy-Org's MOSS color/depth control LoRA (loras/moss_image_color_depth_control.safetensors, 313 MB, not
+  downloaded) with one studio depth map, combined with the edit LoRA. Identity models (InstantID/PuLID) mostly rely on
+  insightface, which is licensed non-commercial.
