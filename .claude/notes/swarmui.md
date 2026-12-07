@@ -93,3 +93,9 @@ Installed Dec 7 (owner asked, after the copyright/likeness caveats). Nothing gen
   ignored the backdrop (plain grey), copied Clark's original face, generic Graves, and drew Yanai's two refs as two
   people; 90-145 s each. Recommended to the owner: klein only, 2-3 seeds per person to pick from, optional light smile;
   Qwen files (~31 GB) can be deleted if the owner agrees. No batch, no database change.
+- ROUNDS 3-4 Dec 7 (owner: klein is closest; also match weight, head shape, hair, and keep sunglasses/eyewear):
+  a general "same eyewear" sentence put glasses on Jack Clark (test-klein4), so the prompt now takes a per-person
+  `look` field (build, face fullness, hair, eyewear incl. "no glasses") in test-people.json (test-klein5, shown to the
+  owner): Yanai and Graves (aviators back) clearly closer; Clark's face still too lean. The batch recipe so far:
+  klein-studio.mjs + TEMPLATE=ref/studio-template-close.png + per-person refs (1-2), wear, look; then 2-3 seeds per
+  person for the owner to pick. Next (not started): seeds for Clark, then the owner's go for the batch.
