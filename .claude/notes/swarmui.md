@@ -115,3 +115,6 @@ Installed Dec 7 (owner asked, after the copyright/likeness caveats). Nothing gen
   (+ -w1.08/-w1.15 widened copies); people use template per person (Clark w1.15, Graves w1.08, Yanai none), STEPS=4.
   Result: shared turned pose, heads a bit larger than round 7; Clark and Graves may still be too broad: next try
   smaller widths (Clark 1.08, Graves 1.0) if the owner agrees.
+- ROUND 9 Dec 7 (test-klein10, shown): owner: all too wide. No widening changed almost nothing, so the breadth comes
+  from the turned template (Yanai's broad body) and the look words ("chubby, heavy-set", "solid build"). Next (not run):
+  a ~0.9-wide copy of ref/studio-template-turn.png for all, Clark "slightly chubby", Graves "average build".
