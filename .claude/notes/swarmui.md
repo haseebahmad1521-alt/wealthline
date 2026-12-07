@@ -107,3 +107,6 @@ Installed Dec 7 (owner asked, after the copyright/likeness caveats). Nothing gen
   slimmer"). test-klein7 (shown to the owner): bright studio for all, Clark heavier (still not as round as his photo).
   CURRENT RECIPE: TEMPLATE=ref/studio-template-bright.png node klein-studio.mjs <people.json> <out>; per person: slug,
   seed, refs (1-2 square crops), wear (clothes unlike the refs), look (weight/build first, hair, eyewear or "no glasses").
+- ROUND 7 Dec 7 (test-klein8, shown): per-person body-width template (ref/studio-template-bright-w1.1/1.2/1.3.png, the
+  bright template stretched sideways; `template` field per person) makes heavier builds stick (Clark much closer);
+  STEPS=4 halves the time (15-21 s) with no visible loss. Recipe = CURRENT RECIPE + template width per person + STEPS=4.
