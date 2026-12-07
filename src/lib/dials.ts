@@ -2,6 +2,7 @@
 // player sets the size and `simulate` does the arithmetic on recorded values. Nothing here is a forecast.
 import type { Scenario, Shock } from '../../supabase/functions/_shared/scenario.ts';
 import type { Frame } from './simulate.ts';
+import { countryName } from './country-names.ts';
 
 export type Dial = {
   key: string;
@@ -102,7 +103,6 @@ const SECTOR_WORD: Record<string, string> = {
   materials: 'Materials companies', industrials: 'Industrial companies', autos: 'Carmakers', finance: 'Banks and investors',
   health: 'Healthcare companies', media: 'Media companies', real_estate: 'Property companies',
 };
-const region = typeof Intl !== 'undefined' && 'DisplayNames' in Intl ? new Intl.DisplayNames(['en'], { type: 'region' }) : null;
 const pctWord = (p: number) => `${p > 0 ? 'rise' : 'fall'} about ${Math.round(Math.abs(p) * 100)}%`;
 
 /**
@@ -117,7 +117,7 @@ export function dialEffects(dial: Dial, percent: number, names: Record<string, s
       const some = list.length ? ` like ${list.slice(0, 3).join(', ')}${list.length > 3 ? ` (${list.length} tracked)` : ''}` : '';
       return `${SECTOR_WORD[s.target] ?? s.target}${some} ${s.pct > 0 ? 'beat' : 'trail'} the market by about ${Math.round(Math.abs(s.pct) * 100)}%, each by its measured sensitivity.`;
     }
-    if (s.kind === 'place') return `Business done in ${region?.of(s.target) ?? s.target} ${s.pct > 0 ? 'grows' : 'shrinks'} about ${Math.round(Math.abs(s.pct) * 100)}%.`;
+    if (s.kind === 'place') return `Business done in ${countryName(s.target) ?? s.target} ${s.pct > 0 ? 'grows' : 'shrinks'} about ${Math.round(Math.abs(s.pct) * 100)}%.`;
     if (s.kind === 'market') return `Global stocks ${pctWord(s.pct)}; each company moves by how its shares follow them.`;
     if (s.kind === 'factor') {
       const what = s.target === 'oil' ? 'Brent oil' : s.target === 'china' ? 'Chinese stocks' : 'The US dollar';
@@ -157,7 +157,7 @@ export function dialSummary(values: DialValues, frame: Frame | null, money: (usd
     .sort((a, b) => Math.abs(b.p) - Math.abs(a.p))
     .slice(0, 3)
     .map((x) => `${lowerFirst(SECTOR_WORD[x.k] ?? x.k)} ${x.p > 0 ? 'rise' : 'fall'} about ${pctText(x.p)}`);
-  const places = frame.fills.slice(0, 2).map((f) => `business in ${region?.of(f.iso2) ?? f.iso2} ${f.pct > 0 ? 'grows' : 'shrinks'} about ${pctText(f.pct)}`);
+  const places = frame.fills.slice(0, 2).map((f) => `business in ${countryName(f.iso2) ?? f.iso2} ${f.pct > 0 ? 'grows' : 'shrinks'} about ${pctText(f.pct)}`);
   const parts = [...places, ...sectors];
   const overall = parts.length ? `Together: ${joinAnd(parts)}. ${frame.people.length} of the tracked fortunes move.` : 'Together, the dials cancel out: nothing tracked moves much.';
 

@@ -4,13 +4,13 @@ import type { Feature, FeatureCollection, Geometry } from 'geojson';
 import { feature } from 'topojson-client';
 import type { GeometryCollection, Topology } from 'topojson-specification';
 import countries from 'world-atlas/countries-110m.json';
+import { countryName } from './country-names';
 
 const topology = countries as unknown as Topology;
 export const land = feature(topology, topology.objects.countries as GeometryCollection) as FeatureCollection<Geometry, { name: string }>;
 
 export type LatLng = { lat: number; lng: number };
 
-const regionName = new Intl.DisplayNames(['en'], { type: 'region' });
 // Where Natural Earth's short names differ from the standard English names.
 const ATLAS_NAME: Record<string, string> = {
   US: 'United States of America', CD: 'Dem. Rep. Congo', CF: 'Central African Rep.', DO: 'Dominican Rep.', BA: 'Bosnia and Herz.',
@@ -25,9 +25,8 @@ const cache = new Map<string, Feature<Geometry, { name: string }> | null>();
 
 /** The country's shape by ISO 3166-1 alpha-2 code, or null when the 1:110m atlas has none (small states). */
 export function countryShape(iso2: string) {
-  // Only real two-letter codes: a region name ("EMEA") would make Intl.DisplayNames throw.
   if (!/^[A-Z]{2}$/.test(iso2)) return null;
-  if (!cache.has(iso2)) cache.set(iso2, byName.get(ATLAS_NAME[iso2] ?? regionName.of(iso2) ?? '') ?? null);
+  if (!cache.has(iso2)) cache.set(iso2, byName.get(ATLAS_NAME[iso2] ?? countryName(iso2) ?? '') ?? null);
   return cache.get(iso2)!;
 }
 

@@ -14,6 +14,7 @@
 //    their company's percentage move, never a dollar figure.
 //  - transfer: the shares change hands at month `to` at that month's price plus the premium, paid in cash.
 import { ramp, type Scenario, type Shock } from '../../supabase/functions/_shared/scenario.ts';
+import { countryName } from './country-names.ts';
 
 /**
  * Half-width of an 80% range, in standard deviations, on a bell curve. Real moves have fatter tails, so the app passes
@@ -348,8 +349,6 @@ const SECTOR_NAME: Record<string, string> = {
   energy: 'Energy', materials: 'Materials', industrials: 'Industrial', autos: 'Carmaker', consumer: 'Consumer', health: 'Healthcare',
   finance: 'Bank and finance', technology: 'Tech', media: 'Media', real_estate: 'Property', transport: 'Transport',
 };
-const region = typeof Intl !== 'undefined' && 'DisplayNames' in Intl ? new Intl.DisplayNames(['en'], { type: 'region' }) : null;
-const countryName = (iso: string) => region?.of(iso) ?? iso;
 const first = (name: string) => name.replace(/ & family$/, '');
 // Size words for a change, so a notification reads as an event; the numbers stay in the labels on the globe.
 const size = (p: number) => (Math.abs(p) >= 0.5 ? (p < 0 ? 'collapses' : 'booms') : Math.abs(p) >= 0.2 ? (p < 0 ? 'falls sharply' : 'jumps') : p < 0 ? 'slips' : 'rises');
@@ -374,7 +373,7 @@ export function simEvents(scenario: Scenario, frames: Frame[], companyName: (id:
       out.push({ month: at, text: `Markets react as after past ${ANALOG_WORD[s.target] ?? s.target}${times}`, tone: 'info', about: { kind: 'world' } });
       continue;
     }
-    if (s.kind === 'place') out.push({ month: at, text: `Business in ${countryName(s.target)} ${size(s.pct)}`, tone, about: { kind: 'place', iso2: s.target } });
+    if (s.kind === 'place') out.push({ month: at, text: `Business in ${countryName(s.target) ?? s.target} ${size(s.pct)}`, tone, about: { kind: 'place', iso2: s.target } });
     if (s.kind === 'sector') out.push({ month: at, text: `${SECTOR_NAME[s.target] ?? s.target} shares ${moveWord(s.pct)}`, tone, about: { kind: 'sector', sector: s.target } });
     if (s.kind === 'market') out.push({ month: at, text: `Markets ${s.pct < 0 ? 'sell off' : 'rally'}`, tone, about: { kind: 'world' } });
     if (s.kind === 'company') out.push({ month: at, text: `${companyName(s.target)} shares ${moveWord(s.pct)}`, tone, about: { kind: 'company', id: s.target } });

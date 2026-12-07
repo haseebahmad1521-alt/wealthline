@@ -41,8 +41,13 @@ yarn-error.*
 expo-env.d.ts
 # @end expo-cli
 
-android
-ios
+android/.gradle
+android/build
+android/app/build
+android/app/.cxx
+android/local.properties
+ios/Pods
+ios/build
 notes.txt
 
 # Bun

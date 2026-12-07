@@ -17,6 +17,7 @@ import { reportScenario, type Scenario } from '@/lib/scenarios';
 import { hasRange, NOTE_LIFE, rangeText, simPct, type Frame, type PersonMove, type SimEvent, type SimPerson } from '@/lib/simulate';
 import { lastName, type Corner } from '@/lib/versus';
 import { DIALS, dialEffects, dialSummary, type DialValues } from '@/lib/dials';
+import { countryName } from '@/lib/country-names';
 import type { Guess, Score } from '@/lib/guess';
 import { color, font, glass, radius, space, type } from '@/theme';
 
@@ -610,7 +611,6 @@ export function SimOverlay({
   );
 }
 
-const regionName = new Intl.DisplayNames(['en'], { type: 'region' });
 const short = (name: string) => name.replace(/ & family$/, '').split(' ').slice(-1)[0];
 
 /** The picture at the end: who gained, who was hit hardest, the new top five, and the countries hit. */
@@ -751,7 +751,7 @@ function EndCard({
           {hit.map((f) => (
             <View key={f.iso2} style={styles.chip}>
               <Icon name={f.pct < 0 ? icons.down : icons.up} size={18} tint={f.pct < 0 ? color.loss : color.gain} />
-              <Text style={[type.caption, { color: color.text }]}>{regionName.of(f.iso2) ?? f.iso2}</Text>
+              <Text style={[type.caption, { color: color.text }]}>{countryName(f.iso2) ?? f.iso2}</Text>
             </View>
           ))}
         </View>

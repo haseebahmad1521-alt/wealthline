@@ -10,6 +10,7 @@ import { EconomiesPanel, MoneyPanel, economyFills, flowArcs, fortuneFills, reven
 import { useMoney } from '@/lib/currency';
 import { usePeople, type Person } from '@/lib/data';
 import { countryCentre } from '@/lib/geo';
+import { countryName } from '@/lib/country-names';
 import { askScenario, askVersus, examples, fetchScenario, useDailyScenarios, useMostAsked, useSimData, type Scenario } from '@/lib/scenarios';
 import { readSimParams, shareSim, simParams, simUrl } from '@/lib/share';
 import { callMatch, suggestedMatches, versusScenario, versusScore } from '@/lib/versus';
@@ -32,8 +33,7 @@ import { matches, publishSuggestions, useSearch, type Suggestion } from '@/lib/s
 import { LIVE_QUOTE_MS, useWorld, type CompanyView, type Empire, type Quote, type SiteKind, type Stake } from '@/lib/world';
 import { color, desktopBreakpoint, glass, radius, space, type } from '@/theme';
 
-const regionName = new Intl.DisplayNames(['en'], { type: 'region' });
-const country = (iso: string | null) => (iso ? (regionName.of(iso) ?? iso) : null);
+const country = (iso: string | null) => (iso ? (countryName(iso) ?? iso) : null);
 
 const KIND: Record<SiteKind, [string, string]> = {
   hq: ['Headquarters', 'Headquarters'],

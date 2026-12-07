@@ -9,11 +9,11 @@ import type { GlobeArc, GlobeFill } from '@/components/globe';
 import { Body, Caption, Heading, Portrait, Surface, minTouch } from '@/components/ui';
 import { usd } from '@/lib/format';
 import { lineAnchor, type LatLng } from '@/lib/geo';
+import { countryName } from '@/lib/country-names';
 import type { CompanyView, Country, Empire } from '@/lib/world';
 import { color, radius, space, type } from '@/theme';
 
-const regionName = new Intl.DisplayNames(['en'], { type: 'region' });
-const placeName = (region: string, country: string | null) => (country && /^[A-Z]{2}$/.test(country) ? (regionName.of(country) ?? region) : region);
+const placeName = (region: string, country: string | null) => (country && /^[A-Z]{2}$/.test(country) ? (countryName(country) ?? region) : region);
 const open = (url: string | null) => url && void Linking.openURL(url);
 const pct = (v: number, digits = 1) => `${(v * 100).toFixed(digits)}%`;
 
