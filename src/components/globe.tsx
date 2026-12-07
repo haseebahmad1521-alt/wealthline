@@ -4,9 +4,10 @@
 // site", "this company's price moved today" or "money flows this way"; it never stands in for data.
 import { geoDistance, geoGraticule10, geoOrthographic, geoPath } from 'd3-geo';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { AccessibilityInfo, PanResponder, Pressable, View } from 'react-native';
+import { AccessibilityInfo, Image, PanResponder, Pressable, View } from 'react-native';
 import Svg, { Circle, G, Path, Rect, Text as SvgText } from 'react-native-svg';
 
+import { LATS, LNGS, photos } from '@/components/globe-photos';
 import { Portrait } from '@/components/ui';
 
 import { countryShape, land, type LatLng } from '@/lib/geo';
@@ -14,6 +15,13 @@ import type { SiteKind } from '@/lib/world';
 import { color } from '@/theme';
 
 const graticule = geoGraticule10();
+const nearest = (list: number[], v: number) => list.reduce((a, b) => (Math.abs(b - v) < Math.abs(a - v) ? b : a));
+// The pre-rendered photo whose centre is closest to `c` (longitudes wrap).
+const photoCentre = (c: { lat: number; lng: number }) => {
+  const lng = (((c.lng + 180) % 360) + 360) % 360 - 180;
+  const n = nearest([...LNGS, 180], lng);
+  return { lat: nearest(LATS, c.lat), lng: n === 180 ? -180 : n };
+};
 
 export type GlobeSite = { key: string; lat: number; lng: number; kind: SiteKind; group: string; live: boolean };
 export type GlobeMarker = { key: string; lat: number; lng: number; uri: string | null; label: string; /** Net worth (USD); sizes portraits in an opened bubble. */ worth?: number | null; /** Stepped back (a simulation that doesn't touch them). */ dim?: boolean;
@@ -58,6 +66,7 @@ export function Globe({
   center,
   onSelect,
   spin = true,
+  photo = false,
   label,
   arcs = [],
   fills = [],
@@ -75,6 +84,8 @@ export function Globe({
   center: { lat: number; lng: number } | null;
   onSelect?: (key: string) => void;
   spin?: boolean;
+  /** A still, photographic Earth (pre-rendered, scripts/build-globe-photos.mjs) turned to the nearest photo of `center`; no dragging. */
+  photo?: boolean;
   label: string;
 }) {
   const reduce = useReducedMotion();
@@ -159,6 +170,8 @@ export function Globe({
     [],
   );
 
+  const shot = photo && center ? photoCentre(center) : null;
+  if (shot) rot.current = [-shot.lng, -shot.lat];
   const r = size / 2;
   const projection = geoOrthographic().scale(r - 1).translate([r, r]).rotate(rot.current).clipAngle(90);
   const path = geoPath(projection);
@@ -292,15 +305,20 @@ export function Globe({
 
   return (
     <View
-      {...responder.panHandlers}
+      {...(shot ? null : responder.panHandlers)}
       accessible
       accessibilityRole="image"
       accessibilityLabel={label}
-      style={{ width: size, height: size, alignSelf: 'center', cursor: 'grab' } as never}>
+      style={{ width: size, height: size, alignSelf: 'center', cursor: shot ? undefined : 'grab' } as never}>
+      {shot && <Image source={photos[`${shot.lat}_${shot.lng}`]} style={{ position: 'absolute', width: size, height: size }} />}
       <Svg width={size} height={size}>
-        <Circle cx={r} cy={r} r={r - 1} fill={color.surface} stroke={color.hairline} strokeWidth={1} />
-        <Path d={path(graticule) ?? ''} fill="none" stroke={color.hairline} strokeWidth={0.6} strokeOpacity={0.7} />
-        <Path d={path(land) ?? ''} fill={LAND} stroke={color.surface} strokeWidth={0.6} />
+        {!shot && (
+          <>
+            <Circle cx={r} cy={r} r={r - 1} fill={color.surface} stroke={color.hairline} strokeWidth={1} />
+            <Path d={path(graticule) ?? ''} fill="none" stroke={color.hairline} strokeWidth={0.6} strokeOpacity={0.7} />
+            <Path d={path(land) ?? ''} fill={LAND} stroke={color.surface} strokeWidth={0.6} />
+          </>
+        )}
         {shading}
         {flows}
         {rings}

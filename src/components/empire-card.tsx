@@ -23,7 +23,7 @@ export function EmpireCard({ personId }: { personId: string }) {
       onPress={() => router.push({ pathname: '/world', params: { focus: empire.person.slug } })}
       style={({ pressed }) => pressed && styles.pressed}>
       <Surface style={styles.card}>
-        <Globe size={112} sites={sites} markers={[]} focus={personId} center={empire.hq} spin={false} label={summary} />
+        <Globe size={112} sites={sites} markers={[]} focus={personId} center={empire.hq} spin={false} photo label={summary} />
         <View style={styles.text}>
           <Text style={[type.headline, { color: color.text }]}>{summary}</Text>
           <Caption>{empire.companies.map((c) => c.name).join(', ')}</Caption>
