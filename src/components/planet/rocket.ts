@@ -177,11 +177,16 @@ const columnVertex = /* glsl */ `
 const columnFragment = /* glsl */ `
   uniform vec3 sun;
   uniform vec3 shade;
+  uniform vec3 axis;
   varying vec3 vColor;
   varying float vHeat;
   varying vec3 vNormal;
   void main() {
     vec3 n = normalize(vNormal);
+    // Shade most of each puff like one smooth tube along the exhaust (owner, Dec 7): dropping the part of the normal
+    // along the axis makes neighbouring puffs light the same where they meet, so the column reads as one surface.
+    vec3 tube = n - dot(n, axis) * axis;
+    n = normalize(mix(n, tube, 0.65) + 1e-4);
     float lit = smoothstep(-0.15, 0.55, dot(n, sun));
     // A little light round the edge facing the camera's side, so the dark side never goes flat.
     float rim = pow(1.0 - abs(n.z), 3.0) * 0.18;
@@ -190,7 +195,7 @@ const columnFragment = /* glsl */ `
   }
 `;
 
-const PUFFS = 72;
+const PUFFS = 54;
 
 const smooth = (a: number, b: number, x: number) => {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
@@ -295,7 +300,7 @@ export function createRocket(): Rocket {
     return { mesh, alpha };
   };
   const smokeTint = new THREE.Color().copy(SMOKE_DAY);
-  const columnUniforms = { sun: { value: new THREE.Vector3(0, 1, 0) }, shade: { value: new THREE.Color().copy(SHADE_DAY) } };
+  const columnUniforms = { axis: { value: new THREE.Vector3(0, -1, 0) }, sun: { value: new THREE.Vector3(0, 1, 0) }, shade: { value: new THREE.Color().copy(SHADE_DAY) } };
   const columnGeo = new THREE.IcosahedronGeometry(1, 2);
   const colors = new THREE.InstancedBufferAttribute(new Float32Array(PUFFS * 3), 3);
   const heats = new THREE.InstancedBufferAttribute(new Float32Array(PUFFS), 1);
@@ -424,6 +429,7 @@ export function createRocket(): Rocket {
 
     // The column: puffs spaced along the exhaust line from the nozzle to past the bottom edge, denser and smaller near
     // the nozzle, sliding back as the rocket outruns them. It grows out of the nozzle when the rocket appears.
+    columnUniforms.axis.value.set(dirX, dirY, 0);
     const motion = !reduce;
     if (motion) {
       scroll = (scroll + dt * 0.35) % 1;

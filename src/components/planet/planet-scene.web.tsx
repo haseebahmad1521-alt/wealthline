@@ -135,6 +135,8 @@ export function PlanetScene() {
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(FOV, 1, 0.01, 400);
+    // Profiling handle for the browser console during development (never in a build).
+    if (__DEV__) Object.assign(window, { __planet: { renderer, scene } });
 
     // Phones get 2K textures; bigger or denser screens 4K.
     const res = TIERS[startTierFor(Math.max(window.innerWidth, window.innerHeight) * (window.devicePixelRatio || 1))];
