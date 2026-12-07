@@ -110,3 +110,8 @@ Installed Dec 7 (owner asked, after the copyright/likeness caveats). Nothing gen
 - ROUND 7 Dec 7 (test-klein8, shown): per-person body-width template (ref/studio-template-bright-w1.1/1.2/1.3.png, the
   bright template stretched sideways; `template` field per person) makes heavier builds stick (Clark much closer);
   STEPS=4 halves the time (15-21 s) with no visible loss. Recipe = CURRENT RECIPE + template width per person + STEPS=4.
+- ROUND 8 Dec 7 (test-klein9, shown): owner liked Yanai's round-6 pose (body slightly turned) for all and found the
+  round-7 widths too fat. ref/studio-template-turn.png = test-klein7/tadashi-yanai.png with the head blanked
+  (+ -w1.08/-w1.15 widened copies); people use template per person (Clark w1.15, Graves w1.08, Yanai none), STEPS=4.
+  Result: shared turned pose, heads a bit larger than round 7; Clark and Graves may still be too broad: next try
+  smaller widths (Clark 1.08, Graves 1.0) if the owner agrees.
