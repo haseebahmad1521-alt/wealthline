@@ -141,3 +141,6 @@ Installed Dec 7 (owner asked, after the copyright/likeness caveats). Nothing gen
   batch.mjs CLI still works). finish.py = camera finish (unsharp 1.4/70, R/B scaled 1.0016/0.9984, grain sigma 4.5),
   applied in variant(). Refs for people with a Commons portrait: downloaded with the project UA, 1.5 s apart
   (E:/TOOLS/scratch/get-refs.py). The first klein run after MoGe takes longer (model swap on 16 GB GPU).
+- VISION Dec 7: see() in studio-lib.mjs = Qwen 3.5 9B (MOSS encoder) via TextGenerateV2 + PreviewAny, ~15 s a call,
+  output {eyewear, clothes}. describe.mjs = one pass for all (avoids swapping with klein each person). No negative
+  prompt with klein distilled (CFG 1); steer with positive wording only, and never mention glasses unless needed.
