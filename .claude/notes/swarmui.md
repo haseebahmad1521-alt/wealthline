@@ -79,3 +79,11 @@ Installed Dec 7 (owner asked, after the copyright/likeness caveats). Nothing gen
   sha256 of the VAE/encoder not checked yet (Swarm: VAE a70580f0…3d1f, encoder cb5636d8…c0b4). qwen-studio.mjs not run;
   run it with TEMPLATE=ref/studio-template-noface.png. Both scripts write model names via String.raw: check for a
   form-feed (^L in `cat -A`) after any python/bash edit of these files.
+- Owner, Dec 7, on test-klein2: the face-blanked klein result is "very good, a very good start"; keep those settings.
+  Wants: hair and head shape closer, a closer framing with the head centred (avatars are cropped to a circle), multi-
+  reference, and a 3-column sheet: original | Flux | Qwen. Done: ref/studio-template-close.png (face blanked, head
+  centred, top of shoulders), prompt now stresses head/jaw/ears/hairline/hair shape (same text in klein-studio.mjs and
+  qwen-studio.mjs), Yanai got a 2nd ref (ref/sq-yanai-b.png, side view, GODL). test-klein3/ = klein with all that.
+  Qwen run (TEMPLATE=ref/studio-template-close.png node qwen-studio.mjs test-people.json test-qwen) was running at the
+  handover; if test-qwen/ is incomplete rerun it. Then build the sheet (ref | test-klein3 | test-qwen, label "AI-generated
+  likeness, not a photograph") and show the owner. Not yet looked at: test-klein3 results.
