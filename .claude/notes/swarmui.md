@@ -137,3 +137,7 @@ Installed Dec 7 (owner asked, after the copyright/likeness caveats). Nothing gen
   this -> batch/choices.json, New version = new random seed, change clothes/look and remake all three). ~15-25 s each.
   A bad outline: set `chest` in people.json and delete batch/work/<slug>. klein-studio.mjs is the older one-off runner.
 - Writing Windows paths from Python in a bash heredoc: \b, \r, \t turn into control characters; use forward slashes.
+- FULL BATCH Dec 7: server.mjs is now the batch runner (queue in the server, page shows all 300 with a feed;
+  batch.mjs CLI still works). finish.py = camera finish (unsharp 1.4/70, R/B scaled 1.0016/0.9984, grain sigma 4.5),
+  applied in variant(). Refs for people with a Commons portrait: downloaded with the project UA, 1.5 s apart
+  (E:/TOOLS/scratch/get-refs.py). The first klein run after MoGe takes longer (model swap on 16 GB GPU).
