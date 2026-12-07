@@ -52,3 +52,13 @@ Installed Dec 7 (owner asked, after the copyright/likeness caveats). Nothing gen
   `node studio-depth.mjs test-people.json test-depth` in the background, then build test-depth/review.jpg (ref | edit only | edit+pose).
 - C: is nearly full (owner): no temp files on C:. Scratch now E:\TOOLS\scratch (pf/ = portrait lookups). ComfyUI's pip
   cache points at E:\TOOLS\pip-cache (python_embeded\pip.ini); the old 8.7 GB C: pip cache was purged.
+- Depth test: never finished (stuck swapping on a full GPU); cancelled Dec 7 for Qwen. test-depth/ is empty.
+- Qwen-Image-Edit-2511 (Dec 7): repo is now Comfy-Org/Qwen-Image-Edit (old _ComfyUI name redirects; use curl -L).
+  Downloading to Models/diffusion_models/Qwen/qwen_image_edit_2511_fp8mixed.safetensors (20.53 GB, bigger than VRAM,
+  Comfy offloads), Models/text_encoders/qwen_2.5_vl_7b_fp8_scaled.safetensors (9.38 GB; Swarm sha256 cb5636d8…c0b4),
+  Models/VAE/QwenImage/qwen_image_vae.safetensors (done, 253806246 B; sha256 a70580f0…3d1f),
+  Models/Lora/Qwen/Qwen-Image-Edit-2511-Lightning-8steps-V1.0-bf16.safetensors (done, 849608296 B; Apache-2.0).
+  The background curl dies with the session: resume each with `curl -sSL -C - -o <file> <url>` (urls in TASKS 000a).
+- pubbi-studio/qwen-studio.mjs (written, not run yet): picture 1(-2) = person refs, last picture = the studio template
+  ref/studio-pose-source.png (AI-made generic portrait) for backdrop, light, pose and framing; cfg 1, 8 steps, euler
+  simple, shift 3. Run `node qwen-studio.mjs test-people.json test-qwen`, then a review sheet: ref | MOSS edit | Qwen.
