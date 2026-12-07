@@ -144,3 +144,6 @@ Installed Dec 7 (owner asked, after the copyright/likeness caveats). Nothing gen
 - VISION Dec 7: see() in studio-lib.mjs = Qwen 3.5 9B (MOSS encoder) via TextGenerateV2 + PreviewAny, ~15 s a call,
   output {eyewear, clothes}. describe.mjs = one pass for all (avoids swapping with klein each person). No negative
   prompt with klein distilled (CFG 1); steer with positive wording only, and never mention glasses unless needed.
+- STUDIO PAGE Dec 7 (late): restore.py refills empty boxes from ComfyUI's kept outputs (last 3 per person sorted by
+  body width). Find (another) photo = Commons search or pasted link -> /api/ref replaces refs, rebuilds outline and
+  vision notes, queues 3 new pictures. Restarting server.mjs empties the queue: press Generate everyone after.
