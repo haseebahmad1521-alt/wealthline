@@ -22,3 +22,10 @@ Installed Dec 7 (owner asked, after the copyright/likeness caveats). Nothing gen
   E:\TOOLS\SwarmUI\workflows\moss-image-edit.json (Comfy's official template, file names changed to ours). Its core node
   is TextEncodeMOSSImageEdit (comfy_extras/nodes_moss_image.py) with Autogrow image inputs and the VAE for reference latents.
 - VRAM 16 GB: model int8 5.4 GB + text encoder int8 9.7 GB; Comfy offloads the encoder after encoding. Not run yet.
+- Dec 7: text encoder finished, both sha256 sums match Swarm's (32e37874…025a, d64f3a68…c4b5).
+- Pubbi studio: E:\TOOLS\SwarmUI\pubbi-studio\studio.mjs talks to ComfyUI directly (POST :7821/prompt, upload refs,
+  poll /history, fetch /view). The STUDIO prompt (charcoal-blue painted backdrop, soft key left, warm rim right, 85 mm,
+  head and shoulders, 1024x1024) and NEG live there; per person: slug, seed, refs (crops), wear (clothes unlike the refs).
+  Run: `cd E:/TOOLS/SwarmUI/pubbi-studio && node studio.mjs test-people.json test-1` (refs in pubbi-studio/ref).
+- Comfy model names are Windows paths with a backslash (`MOSS\moss_image_...`): write them as String.raw in JS, since a
+  bash heredoc turned `\f` into a form feed. The edit node's images input keys are `images.image_0`, `images.image_1`.
