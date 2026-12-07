@@ -87,3 +87,9 @@ Installed Dec 7 (owner asked, after the copyright/likeness caveats). Nothing gen
   Qwen run (TEMPLATE=ref/studio-template-close.png node qwen-studio.mjs test-people.json test-qwen) was running at the
   handover; if test-qwen/ is incomplete rerun it. Then build the sheet (ref | test-klein3 | test-qwen, label "AI-generated
   likeness, not a photograph") and show the owner. Not yet looked at: test-klein3 results.
+- ROUND 2 RESULTS Dec 7 (shown to the owner, sheet test-qwen/review.jpg = original | klein | Qwen): klein 4B with
+  ref/studio-template-close.png is the winner: identical centred close framing, studio backdrop, better hair/head shape
+  (Clark much closer, Yanai good, Graves plausible), neutral expressions, 25-40 s each. Qwen-Image-Edit-2511 lost:
+  ignored the backdrop (plain grey), copied Clark's original face, generic Graves, and drew Yanai's two refs as two
+  people; 90-145 s each. Recommended to the owner: klein only, 2-3 seeds per person to pick from, optional light smile;
+  Qwen files (~31 GB) can be deleted if the owner agrees. No batch, no database change.
