@@ -465,6 +465,8 @@ export function createRocket(): Rocket {
       colors.setXYZ(i, tint.r, tint.g, tint.b);
       heats.setX(i, Math.max(hot, ember * 0.6) * eased);
     }
+    // Leaving the page: the engine cuts out at once, so no smoke trails after it (owner, Dec 7).
+    column.visible = !leaving;
     column.instanceMatrix.needsUpdate = true;
     colors.needsUpdate = true;
     heats.needsUpdate = true;
@@ -508,19 +510,22 @@ export function createRocket(): Rocket {
     lines.mesh.instanceMatrix.needsUpdate = true;
     lines.alpha.needsUpdate = true;
 
-    // Every 6–12 s a very faint cloud sweeps fast across, in front of the rocket.
+    // Every 6–12 s a very faint cloud sweeps fast past, in front of the rocket, from the top right to the bottom left
+    // along the rocket's own angle (owner, Dec 7); sweep.y is its sideways offset from the screen's centre.
     if (motion && t > cloudAt && sweep.age >= sweep.life) {
       sweep.age = 0;
-      sweep.y = (Math.random() * 0.8 + 0.3) * hh;
+      sweep.y = (Math.random() * 1.2 - 0.6) * hh;
       cloudAt = t + 6 + Math.random() * 6;
     }
     if (motion && sweep.age < sweep.life) {
       sweep.age += dt;
       const k = Math.min(sweep.age / sweep.life, 1);
-      const x = hw * (1.8 - k * 3.6);
+      const along = Math.hypot(hw, hh) * 1.8 * (k * 2 - 1);
       const d = DEPTH * 0.7;
       const s = hh * 1.1 * (d / DEPTH);
-      cloud.mesh.setMatrixAt(0, m4.compose(pos.set(x * (d / DEPTH), (sweep.y - k * hh * 0.5) * (d / DEPTH), -d), q.identity(), scl.set(s * 1.8, s, 1)));
+      const cx = dirX * along - dirY * sweep.y;
+      const cy = dirY * along + dirX * sweep.y;
+      cloud.mesh.setMatrixAt(0, m4.compose(pos.set(cx * (d / DEPTH), cy * (d / DEPTH), -d), q.setFromAxisAngle(Z, Math.atan2(dirY, dirX)), scl.set(s * 1.8, s, 1)));
       cloud.alpha.setX(0, Math.sin(k * Math.PI) * 0.16 * eased);
     } else {
       cloud.mesh.setMatrixAt(0, hide());

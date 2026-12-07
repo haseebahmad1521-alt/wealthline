@@ -59,7 +59,6 @@ export function ProjectPodium({ projects, byId }: { projects: Project[]; byId: M
     <View style={styles.section}>
       <View style={styles.headRow}>
         <Heading level={2}>Top projects.</Heading>
-        <Caption>by their builder’s rank</Caption>
       </View>
       <Card style={web ? null : styles.podiumCard}>
         <View ref={(el) => void (scene.podiumBox[1] = el as unknown as HTMLElement | null)} style={styles.podium} accessibilityRole="list" accessibilityLabel="Top three projects" onLayout={(e) => setCol((e.nativeEvent.layout.width + space.sm) / 3)}>

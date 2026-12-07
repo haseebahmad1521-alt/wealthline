@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Projects: the rocket no longer sits on top of a caption, its smoke stops the moment you leave the page, passing clouds fly along its angle, and the podium pillars stand like the Rankings ones and fade away as you scroll on.
 - The podium pillars stay on screen to the bottom of the page and, close to Earth, take its light: over the night side they sink into the dark haze instead of shining.
 - The podium scrolls slower than the page: its names fade away while the longer pillars stay in the background behind the sections, fading into space and turning to blue haze only as Earth fills the view.
 - Android: the planet now has its glowing atmosphere, horizon haze, the Milky Way and real stars.

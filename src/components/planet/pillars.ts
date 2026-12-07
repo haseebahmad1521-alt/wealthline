@@ -27,6 +27,10 @@ const BOX_FADE = [0.25, 0.7];
 // Once scrolled far enough, the pillar tops stick just above the screen's top edge (share of the screen height), so the
 // pillars stay in the background for the rest of the page instead of scrolling away (owner, Dec 7).
 const STICK = -0.04;
+// Projects (owner, Dec 7): its pillars lean like the Rankings ones (measured there, camera space) instead of toward
+// Earth, which the low rocket camera skews; once stuck they fade out over PROJECT_FADE screen heights and stop drawing.
+const PROJECT_UP = new THREE.Vector3(0, 0.94, 0.34).normalize();
+const PROJECT_FADE = 0.6;
 // Close to Earth (owner, Dec 7): the pillars take the planet's light. Over the night side the studio reflection dims to
 // NIGHT_ENV of itself and at least NIGHT_FOG of the night haze covers the whole pillar, so they sink to the dark side's
 // colour instead of shining.
@@ -225,10 +229,16 @@ void main() {`)
         mesh.visible = labels[i].visible = false;
         return;
       }
+      const project = i >= 3;
+      const fade = project ? show * (1 - smooth(0, vp.h * PROJECT_FADE, vp.h * STICK - r.top)) : show;
+      if (fade < 0.01) {
+        mesh.visible = labels[i].visible = false;
+        return;
+      }
       mesh.visible = labels[i].visible = true;
       const mat = mesh.material as THREE.MeshStandardMaterial;
-      mat.opacity = labels[i].material.opacity = shadows[i].material.opacity = show;
-      mat.transparent = show < 0.999;
+      mat.opacity = labels[i].material.opacity = shadows[i].material.opacity = fade;
+      mat.transparent = fade < 0.999;
       mat.envMapIntensity = envIntensity;
       const top = Math.max(r.top, vp.h * STICK);
       toCam(r.left, top, depth, left, vp, camera);
@@ -236,7 +246,8 @@ void main() {`)
       const width = left.distanceTo(right);
       // Up the pillar = halfway between away from Earth and the screen's up, so the pillars run down the screen rather than
       // back behind the planet (owner, Dec 6); across = the screen's x, squared off against it; front = towards the camera.
-      up.copy(a).negate().add(UPRIGHT).normalize();
+      if (project) up.copy(PROJECT_UP);
+      else up.copy(a).negate().add(UPRIGHT).normalize();
       const run = Math.min(length, width * MAX_RUN);
       mesh.position.copy(left).add(right).multiplyScalar(0.5);
       if (lag > 0) {
