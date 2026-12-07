@@ -6,16 +6,24 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 
 import { MEDAL, ON_METAL } from '@/components/arena';
+import { color } from '@/theme';
 
 // How far in front of the camera the pillar tops hang, as a share of the way down to Earth's surface. Smaller values
 // make the pillars taper harder towards the planet.
 const NEAR = 0.3;
-// Where the haze starts and ends, as shares of the length. Long enough that the pillars still reach down towards Earth
-// while the page scrolls (owner, Dec 6; 0.02 to 0.3 cut them off too soon).
-const FADE = [0.08, 0.65];
-// Longest pillar, in pillar widths: from the low Projects (rocket) camera the run to Earth is far longer, and the pillars
-// would cross the sections below.
-const MAX_RUN = 4;
+// Where the haze starts and ends, as shares of the length: a long, gradual fade (owner, Dec 7).
+const FADE = [0.05, 1];
+// Longest pillar, in pillar widths: long enough to run past the bottom of the screen, so the pillars stay in the
+// background behind the sections below while the page scrolls (owner, Dec 7). The low Projects (rocket) camera would
+// otherwise make them far longer.
+const MAX_RUN = 14;
+// Podium parallax (owner, Dec 7): once a podium row passes ANCHOR (share of the screen height from the top), it slides
+// down by DRIFT of the scroll, so the podium and its pillars scroll slower than the page and the sections below pass
+// over them. The names and photos fade out over BOX_FADE (scrolled distance past the anchor, in screen heights); the
+// 3D pillars keep going in the background.
+const ANCHOR = 0.35;
+const DRIFT = 0.35;
+const BOX_FADE = [0.25, 0.7];
 // Vertex rows along the length, so the haze can hold off near the top.
 const ROWS = 12;
 // Segments round the cylinder: enough for a smooth rim on a wide desktop pillar.
@@ -27,11 +35,17 @@ const MAX_LAG = 0.25;
 // The haze the pillars meet near Earth: blue air by day, dark blue-grey at night (rocket.ts uses the same air colour).
 const HAZE_DAY = new THREE.Color(0x5f86c0);
 const HAZE_NIGHT = new THREE.Color(0x1a2436);
-
+// Out in space the pillars fade into the dark sky instead; the blue haze takes over as Earth fills the view and is
+// full once Earth covers half the screen (owner, Dec 7: a blue fade against black space stood out).
+const SPACE = new THREE.Color(color.bg);
+const smooth = (a: number, b: number, x: number) => {
+  const t = Math.min(Math.max((x - a) / (b - a), 0), 1);
+  return t * t * (3 - 2 * t);
+};
 export type Pillars = {
   group: THREE.Group;
   /** `els[i]` is the page element under place i % 3 + 1 (or null); `show` 0…1 fades the pillars out with other views. */
-  update(camera: THREE.PerspectiveCamera, viewport: { w: number; h: number }, els: readonly (HTMLElement | null)[], scroll: number, sunDirView: THREE.Vector3, show: number): void;
+  update(camera: THREE.PerspectiveCamera, viewport: { w: number; h: number }, els: readonly (HTMLElement | null)[], boxes: readonly (HTMLElement | null)[], reduce: boolean, scroll: number, sunDirView: THREE.Vector3, show: number): void;
   dispose(): void;
 };
 
@@ -50,10 +64,7 @@ export function createPillars(renderer: THREE.WebGLRenderer): Pillars {
   geo.translate(0, -0.5, 0);
   const ys = geo.getAttribute('position');
   const fog = new Float32Array(ys.count);
-  for (let i = 0; i < ys.count; i++) {
-    const t = Math.min(Math.max((-ys.getY(i) - FADE[0]) / (FADE[1] - FADE[0]), 0), 1);
-    fog[i] = t * t * (3 - 2 * t);
-  }
+  for (let i = 0; i < ys.count; i++) fog[i] = smooth(FADE[0], FADE[1], -ys.getY(i));
   geo.setAttribute('fog', new THREE.BufferAttribute(fog, 1));
   const haze = { value: new THREE.Color() };
   const addHaze = (shader: THREE.WebGLProgramParametersWithUniforms) => {
@@ -145,12 +156,38 @@ void main() {`)
   const bottom = new THREE.Vector3();
   const tip = new THREE.Vector3();
   const basis = new THREE.Matrix4();
+  const ray = new THREE.Vector3();
+  const slid = [0, 0];
+  // Share of the screen Earth covers: a coarse grid of rays against the unit sphere (Earth's centre `earth`, camera space).
+  const cover = (vp: { w: number; h: number }, cam: THREE.PerspectiveCamera) => {
+    let hits = 0;
+    for (let gy = 0; gy < 8; gy++)
+      for (let gx = 0; gx < 8; gx++) {
+        toCam(((gx + 0.5) / 8) * vp.w, ((gy + 0.5) / 8) * vp.h, 1, ray, vp, cam).normalize();
+        const along = earth.dot(ray);
+        if (along > 0 && earth.lengthSq() - along * along < 1) hits++;
+      }
+    return hits / 64;
+  };
+  // Slide each podium row for the parallax; the step rects read below then include the slide.
+  const slide = (boxes: readonly (HTMLElement | null)[], vp: { w: number; h: number }, reduce: boolean) => {
+    boxes.forEach((box, i) => {
+      if (!box) return;
+      const past = vp.h * ANCHOR - (box.getBoundingClientRect().top - slid[i]);
+      const y = reduce ? 0 : Math.max(past, 0) * DRIFT;
+      if (Math.abs(y - slid[i]) < 0.25) return;
+      slid[i] = y;
+      box.style.transform = y ? `translateY(${y.toFixed(1)}px)` : '';
+      box.style.opacity = String(1 - smooth(BOX_FADE[0], BOX_FADE[1], Math.max(past, 0) / vp.h));
+    });
+  };
   const toCam = (px: number, py: number, depth: number, out: THREE.Vector3, vp: { w: number; h: number }, cam: THREE.PerspectiveCamera) => {
     out.set((px / vp.w) * 2 - 1, 1 - (py / vp.h) * 2, 0.5).applyMatrix4(cam.projectionMatrixInverse);
     return out.multiplyScalar(depth / -out.z);
   };
 
-  function update(camera: THREE.PerspectiveCamera, vp: { w: number; h: number }, els: readonly (HTMLElement | null)[], scroll: number, sunDirView: THREE.Vector3, show: number) {
+  function update(camera: THREE.PerspectiveCamera, vp: { w: number; h: number }, els: readonly (HTMLElement | null)[], boxes: readonly (HTMLElement | null)[], reduce: boolean, scroll: number, sunDirView: THREE.Vector3, show: number) {
+    slide(boxes, vp, reduce);
     // Earth's centre in camera space: the pillars all point at it.
     earth.set(0, 0, 0).applyMatrix4(camera.matrixWorldInverse);
     const toSurface = earth.length() - 1;
@@ -162,7 +199,7 @@ void main() {`)
     sun.target.position.set(0, 0, 0);
     // Day or night under the camera: the sun's height over the ground straight below.
     const mu = -a.dot(sunDirView) / Math.max(sunDirView.length(), 1e-6);
-    haze.value.copy(HAZE_NIGHT).lerp(HAZE_DAY, Math.min(Math.max((mu + 0.08) / 0.33, 0), 1)).convertLinearToSRGB();
+    haze.value.copy(HAZE_NIGHT).lerp(HAZE_DAY, Math.min(Math.max((mu + 0.08) / 0.33, 0), 1)).lerp(SPACE, 1 - smooth(0, 0.5, cover(vp, camera))).convertLinearToSRGB();
     const lag = Math.min(scroll * LAG, vp.h * MAX_LAG);
     meshes.forEach((mesh, i) => {
       // A tab that isn't showing keeps its layout but is visibility: hidden.

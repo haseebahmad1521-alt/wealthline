@@ -132,7 +132,7 @@ export function Podium({ people }: { people: Person[] }) {
   // Wide columns (desktop): bigger portraits.
   const big = col > 200;
   return (
-    <View style={[styles.podium, web && styles.podiumWeb]} accessibilityRole="list" accessibilityLabel="Top three" onLayout={(e) => setCol((e.nativeEvent.layout.width + space.sm) / 3)}>
+    <View ref={(el) => void (scene.podiumBox[0] = el as unknown as HTMLElement | null)} style={[styles.podium, web && styles.podiumWeb]} accessibilityRole="list" accessibilityLabel="Top three" onLayout={(e) => setCol((e.nativeEvent.layout.width + space.sm) / 3)}>
       <Step person={top[1]} place={2} height={74 + LIFT} i={1} shift={col} big={big} />
       <Step person={top[0]} place={1} height={104 + LIFT} i={0} shift={0} big={big} />
       <Step person={top[2]} place={3} height={56 + LIFT} i={2} shift={-col} big={big} />

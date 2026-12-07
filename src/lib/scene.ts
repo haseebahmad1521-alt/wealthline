@@ -58,6 +58,8 @@ type SceneState = {
   projectPoint: ((x: number, y: number, z: number) => Projected) | null;
   /** Web: podium steps, 0–2 Rankings and 3–5 Projects (first place first); the planet scene draws 3D pillars under them. */
   podium: (HTMLElement | null)[];
+  /** Web: the podium rows (0 Rankings, 1 Projects), which the planet scene slides for the parallax. */
+  podiumBox: (HTMLElement | null)[];
   /** The page's scroll position in px (the pillars' parallax). */
   scroll: number;
   /** Ask for a frame now (the loop pauses under reduced motion); set by the planet scene. */
@@ -79,6 +81,7 @@ export const scene: SceneState = {
   project: null,
   projectPoint: null,
   podium: [],
+  podiumBox: [],
   scroll: 0,
   invalidate: null,
 };
