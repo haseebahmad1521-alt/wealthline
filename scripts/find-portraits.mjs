@@ -1,10 +1,11 @@
 // Finds free portrait photos for people without one (or with a logo/building in place of a face).
 // Step 1, review:  node scripts/find-portraits.mjs            -> scripts/data/portrait-candidates.json + .html
-//   Sources: Wikidata P18, Wikimedia Commons file search, Openverse (CC0/PDM/CC BY/CC BY-SA only).
+//   Sources: Wikidata P18, Wikimedia Commons file search, Openverse and Flickr (CC0/PDM/CC BY/CC BY-SA only).
 //   Open the .html, pick one photo (or none) per person, press "Save choices" -> portrait-choices.json.
 // Step 2, write:   node scripts/find-portraits.mjs --write scripts/data/portrait-choices.json
 //   -> a migration in supabase/migrations/ that sets the chosen portraits and clears unpicked REPLACE ones (deploy with `supabase db push`).
-// Needs PUBLIC_SUPABASE_URL and PUBLIC_SUPABASE_PUBLISHABLE_KEY (public read only).
+// Needs PUBLIC_SUPABASE_URL and PUBLIC_SUPABASE_PUBLISHABLE_KEY (public read only); Flickr also needs FLICKR_API_KEY
+// (free key; skipped without it). Run with `node --env-file=.env scripts/find-portraits.mjs` to load them from .env.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
@@ -118,6 +119,27 @@ async function openverse(name) {
     }));
 }
 
+// Flickr's own search finds more than Openverse's index of it. License ids: 4 CC BY 2.0, 5 CC BY-SA 2.0, 9 CC0, 10 PDM.
+const FLICKR_LIC = {
+  4: ['CC BY 2.0', 'https://creativecommons.org/licenses/by/2.0/'],
+  5: ['CC BY-SA 2.0', 'https://creativecommons.org/licenses/by-sa/2.0/'],
+  9: ['CC0', 'https://creativecommons.org/publicdomain/zero/1.0/'],
+  10: ['Public domain', 'https://creativecommons.org/publicdomain/mark/1.0/'],
+};
+async function flickr(name) {
+  const key = process.env.FLICKR_API_KEY;
+  if (!key) return [];
+  const r = await getJson(`https://api.flickr.com/services/rest/?method=flickr.photos.search&api_key=${encodeURIComponent(key)}&text=${encodeURIComponent(`"${cleanName(name)}"`)}&license=4,5,9,10&content_type=1&media=photos&sort=relevance&per_page=15&extras=license,owner_name,url_c,url_z,o_dims&format=json&nojsoncallback=1`);
+  return (r?.photos?.photo ?? [])
+    .filter((x) => nameIn(x.title ?? '', name) && !NOT_A_FACE.test(x.title ?? '') && FLICKR_LIC[x.license] && (x.url_c || x.url_z))
+    .map((x) => ({
+      // Same page form as Openverse's Flickr links, so the two dedupe.
+      source: 'Flickr', file: x.title, url: x.url_c || x.url_z, page: `https://www.flickr.com/photos/${x.owner}/${x.id}`,
+      author: x.ownername || null, license: FLICKR_LIC[x.license][0], licenseUrl: FLICKR_LIC[x.license][1],
+      w: Number(x.width_c || x.width_z) || null, h: Number(x.height_c || x.height_z) || null,
+    }));
+}
+
 // Higher is better: cropped head shots, portrait aspect, recent years.
 function score(c) {
   let s = 0;
@@ -149,9 +171,9 @@ async function review() {
     }
     if (wd.sites?.length) cands.push(...await wikiLeadImages(wd.sites));
     if (wd.category) cands.push(...await commonsCategory(wd.category));
-    cands.push(...await commonsSearch(p.name), ...await openverse(p.name));
+    cands.push(...await commonsSearch(p.name), ...await openverse(p.name), ...await flickr(p.name));
     const seen = new Set();
-    const uniq = cands.filter((c) => !seen.has(c.page) && seen.add(c.page)).sort((a, b) => score(b) - score(a)).slice(0, 6);
+    const uniq = cands.filter((c) => !seen.has(c.page.replace(/\/$/, '')) && seen.add(c.page.replace(/\/$/, ''))).sort((a, b) => score(b) - score(a)).slice(0, 6);
     rows.push({ slug: p.slug, name: p.name, replaces: p.portrait_url ?? null, candidates: uniq });
     console.error(`${p.name}: ${uniq.length}`);
   }
