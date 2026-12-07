@@ -118,3 +118,9 @@ Installed Dec 7 (owner asked, after the copyright/likeness caveats). Nothing gen
 - ROUND 9 Dec 7 (test-klein10, shown): owner: all too wide. No widening changed almost nothing, so the breadth comes
   from the turned template (Yanai's broad body) and the look words ("chubby, heavy-set", "solid build"). Next (not run):
   a ~0.9-wide copy of ref/studio-template-turn.png for all, Clark "slightly chubby", Graves "average build".
+- ROUND 10 Dec 7 (test-klein11, shown): per-person silhouette template ref/template-{clark,graves,yanai}.png from
+  each person's own MoGe depth (depth-of.mjs SRC= OUT=), flood-filled from the face, scaled so head top 0.08W and
+  shoulder line 0.58W, head centred, shear 0.06, body dark grey, head grey, on the bright backdrop. Graves' depth is
+  cluttered (flagpole, arm), so his right side is mirrored. Prompt now says the grey shape is their own outline
+  (weight sentence dropped; old prompt kept in klein-studio.r9.mjs). Result: builds match the originals, no longer
+  too wide; but all face front: the 0.06 shear does not make the turned-shoulder pose (try rotating the silhouette).
