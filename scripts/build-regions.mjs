@@ -14,8 +14,8 @@ const env = Object.fromEntries(
 );
 const UA = { 'User-Agent': 'WealthlineBot/1.0 (+https://haseebahmad1521-alt.github.io/wealthline/)' };
 const input = JSON.parse(readFileSync('scripts/data/annual-report-regions.json', 'utf8'));
-const companies = await fetch(`${env.EXPO_PUBLIC_SUPABASE_URL}/rest/v1/companies?select=id,name`, {
-  headers: { apikey: env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY, Authorization: `Bearer ${env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY}` },
+const companies = await fetch(`${env.PUBLIC_SUPABASE_URL}/rest/v1/companies?select=id,name`, {
+  headers: { apikey: env.PUBLIC_SUPABASE_PUBLISHABLE_KEY, Authorization: `Bearer ${env.PUBLIC_SUPABASE_PUBLISHABLE_KEY}` },
 }).then((r) => r.json());
 
 const UNIT = { yuan: 1, thousand: 1e3, million: 1e6, crore: 1e7 };

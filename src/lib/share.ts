@@ -10,7 +10,7 @@ export { readSimParams, simParams, type SimLink } from './share-params.ts';
 export function simUrl(p: SimLink): string {
   const query = Object.entries({ view: 'whatif', ...p }).filter(([, v]) => v !== undefined) as [string, string][];
   if (Platform.OS !== 'web') return `wealthline:///world?${new URLSearchParams(query).toString()}`;
-  return `${window.location.origin}${process.env.EXPO_PUBLIC_BASE_URL ?? ''}/world?${new URLSearchParams(query).toString()}`;
+  return `${window.location.origin}${process.env.PUBLIC_BASE_URL ?? ''}/world?${new URLSearchParams(query).toString()}`;
 }
 
 /** Opens the share sheet; on the web without one, copies the link. */

@@ -1,6 +1,6 @@
 # Android build on this Windows PC (read when building or running the Android app)
-- Env: JAVA_HOME=D:/Dev/jdk/jdk-21.0.12.1+1, ANDROID_HOME=D:/Dev/android-sdk, plus EXPO_PUBLIC_SUPABASE_URL and
-  EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY from `gh variable get` (babel inlines them into the bundle).
+- Env: JAVA_HOME=D:/Dev/jdk/jdk-21.0.12.1+1, ANDROID_HOME=D:/Dev/android-sdk, plus PUBLIC_SUPABASE_URL and
+  PUBLIC_SUPABASE_PUBLISHABLE_KEY from `gh variable get` (babel inlines them into the bundle).
 - Build from a short drive: `subst W: D:\Dev\haseebahmad1521-alt\wealthline` (gone after a reboot), then in W:\android
   `./gradlew assembleRelease -PreactNativeArchitectures=x86_64` for the emulator. From D: the CMake object paths pass 260 chars.
 - metro.config.cjs maps W: back to D: (root, Uniwind loaded by real path, origins rewritten); without it Uniwind's
@@ -15,3 +15,4 @@
 - Long Gradle runs get cut off by Pubbi restarts: run them in the background and log to a file.
 - react-native-svg's <Image> on Android loads unreliably (most globe bubbles stayed empty, onLoad never reached JS): draw photos as RN views (Portrait) over the Svg instead.
 - Emulator network can be down after a cold boot ("Couldn't load this."): `adb shell svc wifi disable/enable` and `svc data` fixes it. Animations off (`settings put global *_animation_scale 0`) stops the globe spin for tap tests; set them back to 1.
+- three.js needs @babel/plugin-transform-class-static-block in babel.config.js (static class blocks); without it Metro fails at createBundleReleaseJsAndAssets.

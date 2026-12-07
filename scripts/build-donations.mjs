@@ -1,6 +1,6 @@
 // Builds src/data/donations.json: federal political contributions by tracked people since 2019, from the FEC's
 // individual-contribution records (api.open.fec.gov). Uses FEC_API_KEY from .env.local (a free personal key from
-// https://api.data.gov/signup/, 1,000 requests an hour; never EXPO_PUBLIC_, never committed), else the shared DEMO_KEY
+// https://api.data.gov/signup/, 1,000 requests an hour; never PUBLIC_, never committed), else the shared DEMO_KEY
 // (40 an hour: too few for more than a handful of people).
 //
 // Matching is strict, since many people share a name:
@@ -29,8 +29,8 @@ const env = Object.fromEntries(
     .map((m) => [m[1], m[2].replace(/^["']|["']$/g, '')]),
 );
 const sb = (path) =>
-  fetch(`${env.EXPO_PUBLIC_SUPABASE_URL}/rest/v1/${path}`, {
-    headers: { apikey: env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY, Authorization: `Bearer ${env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY}` },
+  fetch(`${env.PUBLIC_SUPABASE_URL}/rest/v1/${path}`, {
+    headers: { apikey: env.PUBLIC_SUPABASE_PUBLISHABLE_KEY, Authorization: `Bearer ${env.PUBLIC_SUPABASE_PUBLISHABLE_KEY}` },
   }).then((r) => r.json());
 
 const SINCE = '2019-01-01';

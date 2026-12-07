@@ -86,8 +86,8 @@ export type Provider = 'google' | 'apple';
 
 /** Providers switched on in Supabase Auth (public settings), so buttons appear once the owner enables them. */
 export async function enabledProviders(): Promise<Provider[]> {
-  const url = process.env.EXPO_PUBLIC_SUPABASE_URL;
-  const key = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+  const url = process.env.PUBLIC_SUPABASE_URL;
+  const key = process.env.PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   if (!url || !key) return [];
   try {
     const r = await fetch(`${url}/auth/v1/settings`, { headers: { apikey: key } });
@@ -188,7 +188,7 @@ export async function verifyDevice(email: string, code: string): Promise<void> {
 // a bare origin made Supabase fall back to the front page. Native uses the app scheme from app.json.
 function appUrl(path: string) {
   if (Platform.OS !== 'web') return `wealthline://${path}`;
-  return `${window.location.origin}${process.env.EXPO_PUBLIC_BASE_URL ?? ''}${path}`;
+  return `${window.location.origin}${process.env.PUBLIC_BASE_URL ?? ''}${path}`;
 }
 
 /** Signs in with the session from an email link (activation or new device), if this page was opened from one. */

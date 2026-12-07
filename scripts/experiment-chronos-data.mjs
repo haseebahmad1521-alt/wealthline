@@ -25,8 +25,8 @@ async function get(symbol) {
   const c = r?.indicators?.adjclose?.[0]?.adjclose ?? r?.indicators?.quote?.[0]?.close ?? [];
   return weeklyReturns(t.map((ts, i) => ({ t: ts, c: c[i] })).filter((b) => b.c != null));
 }
-const companies = await fetch(`${env.EXPO_PUBLIC_SUPABASE_URL}/rest/v1/companies?select=id,name,ticker,quote_symbol,is_private`, {
-  headers: { apikey: env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY, Authorization: `Bearer ${env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY}` },
+const companies = await fetch(`${env.PUBLIC_SUPABASE_URL}/rest/v1/companies?select=id,name,ticker,quote_symbol,is_private`, {
+  headers: { apikey: env.PUBLIC_SUPABASE_PUBLISHABLE_KEY, Authorization: `Bearer ${env.PUBLIC_SUPABASE_PUBLISHABLE_KEY}` },
 }).then((r) => r.json());
 const raw = {};
 for (const [f, sym] of Object.entries(FACTOR_SYMBOL)) raw[f] = await get(sym);

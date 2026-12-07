@@ -10,9 +10,9 @@ import { db } from './supabase';
 // Chat with a person's AI simulation (batch K). Messages are written only by the `chat` Edge Function; the client
 // reads its own thread (RLS: owner, from a verified session) and sends through the function.
 
-// Dev only (batch K2): EXPO_PUBLIC_CHAT_BRIDGE=<port> sends chat to `npm run chat:local` on the same host, which
+// Dev only (batch K2): PUBLIC_CHAT_BRIDGE=<port> sends chat to `npm run chat:local` on the same host, which
 // answers through the owner's Claude subscription. The thread then lives in memory, and no sign-in is needed.
-const bridgePort = __DEV__ && Platform.OS === 'web' ? process.env.EXPO_PUBLIC_CHAT_BRIDGE : undefined;
+const bridgePort = __DEV__ && Platform.OS === 'web' ? process.env.PUBLIC_CHAT_BRIDGE : undefined;
 const bridgeUrl = () => `${window.location.protocol}//${window.location.hostname}:${bridgePort}/chat`;
 export const localChat = !!bridgePort;
 

@@ -4,7 +4,7 @@
 //   Open the .html, pick one photo (or none) per person, press "Save choices" -> portrait-choices.json.
 // Step 2, write:   node scripts/find-portraits.mjs --write scripts/data/portrait-choices.json
 //   -> a migration in supabase/migrations/ that sets the chosen portraits and clears unpicked REPLACE ones (deploy with `supabase db push`).
-// Needs EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY (public read only).
+// Needs PUBLIC_SUPABASE_URL and PUBLIC_SUPABASE_PUBLISHABLE_KEY (public read only).
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
@@ -131,8 +131,8 @@ function score(c) {
 }
 
 async function review() {
-  const U = process.env.EXPO_PUBLIC_SUPABASE_URL, K = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-  if (!U || !K) throw new Error('Set EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY');
+  const U = process.env.PUBLIC_SUPABASE_URL, K = process.env.PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+  if (!U || !K) throw new Error('Set PUBLIC_SUPABASE_URL and PUBLIC_SUPABASE_PUBLISHABLE_KEY');
   const all = await (await fetch(`${U}/rest/v1/people?select=slug,name,wikidata_id,portrait_url&order=forbes_rank`, { headers: { apikey: K } })).json();
   const people = all.filter((p) => !p.portrait_url || REPLACE.has(p.slug));
   console.error(`${people.length} people need a portrait`);

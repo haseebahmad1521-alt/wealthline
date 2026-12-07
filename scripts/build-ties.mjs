@@ -67,8 +67,8 @@ async function post(path, body) {
 }
 const pause = () => new Promise((r) => setTimeout(r, 300));
 
-const companies = await fetch(`${env.EXPO_PUBLIC_SUPABASE_URL}/rest/v1/companies?select=id,name`, {
-  headers: { apikey: env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY, Authorization: `Bearer ${env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY}` },
+const companies = await fetch(`${env.PUBLIC_SUPABASE_URL}/rest/v1/companies?select=id,name`, {
+  headers: { apikey: env.PUBLIC_SUPABASE_PUBLISHABLE_KEY, Authorization: `Bearer ${env.PUBLIC_SUPABASE_PUBLISHABLE_KEY}` },
 }).then((r) => r.json());
 
 const out = {};

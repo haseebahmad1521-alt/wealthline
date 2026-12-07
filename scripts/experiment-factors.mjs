@@ -38,8 +38,8 @@ const get = async (s) => {
 };
 const minus = (a, b) => new Map([...a].filter(([w]) => b.has(w)).map(([w, v]) => [w, v - b.get(w)]));
 
-const companies = await fetch(`${env.EXPO_PUBLIC_SUPABASE_URL}/rest/v1/companies?select=id,name,ticker,quote_symbol,is_private`, {
-  headers: { apikey: env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY, Authorization: `Bearer ${env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY}` },
+const companies = await fetch(`${env.PUBLIC_SUPABASE_URL}/rest/v1/companies?select=id,name,ticker,quote_symbol,is_private`, {
+  headers: { apikey: env.PUBLIC_SUPABASE_PUBLISHABLE_KEY, Authorization: `Bearer ${env.PUBLIC_SUPABASE_PUBLISHABLE_KEY}` },
 }).then((r) => r.json());
 const raw = {};
 for (const [f, sym] of Object.entries(FACTOR_SYMBOL)) raw[f] = await get(sym);

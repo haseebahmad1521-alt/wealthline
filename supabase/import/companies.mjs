@@ -61,8 +61,8 @@ const NOT = /foundation|charity|nonprofit|non-profit|team|club|newspaper|magazin
 const isCompany = (types) => [...types].some((t) => BUSINESS.test(t) && !NOT.test(t));
 
 const env = process.env;
-const url = env.EXPO_PUBLIC_SUPABASE_URL;
-const key = env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+const url = env.PUBLIC_SUPABASE_URL;
+const key = env.PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 const res = await fetch(`${url}/rest/v1/people?select=slug,name,main_source,wikidata_id&order=forbes_rank`, { headers: { apikey: key } });
 const people = await res.json();
 const known = new Set((await (await fetch(`${url}/rest/v1/companies?select=wikidata_id&wikidata_id=not.is.null`, { headers: { apikey: key } })).json()).map((c) => c.wikidata_id));

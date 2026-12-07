@@ -20,7 +20,7 @@ export type Href = string | { pathname: string; params?: Record<string, string |
 export const navigationRef = createNavigationContainerRef();
 
 // The GitHub Pages subpath (e.g. /app); empty in local dev and on native.
-const BASE = Platform.OS === 'web' ? (process.env.EXPO_PUBLIC_BASE_URL ?? '').replace(/\/$/, '') : '';
+const BASE = Platform.OS === 'web' ? (process.env.PUBLIC_BASE_URL ?? '').replace(/\/$/, '') : '';
 
 const config = {
   // A profile or modal opened straight from a link still has the tabs under it, so Back has somewhere to go.

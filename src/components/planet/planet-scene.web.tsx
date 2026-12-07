@@ -16,7 +16,7 @@ import { createPillars } from './pillars';
 import { createRocket } from './rocket';
 import { atmosphereFragment, fxaaFragment, earthFragment, quadVertex, screenVertex, skyFragment, starFragment, starVertex, sunFragment, worldVertex } from './planet-shaders';
 
-const BASE = process.env.EXPO_PUBLIC_BASE_URL ?? '';
+const BASE = process.env.PUBLIC_BASE_URL ?? '';
 const RAD = Math.PI / 180;
 const FOV = 40;
 

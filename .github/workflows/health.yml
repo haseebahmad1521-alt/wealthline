@@ -17,8 +17,8 @@ jobs:
       - name: Ask the backend for its refresh health
         env:
           # Public client values, as in pages.yml.
-          URL: ${{ vars.EXPO_PUBLIC_SUPABASE_URL }}
-          KEY: ${{ vars.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+          URL: ${{ vars.PUBLIC_SUPABASE_URL }}
+          KEY: ${{ vars.PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
         run: |
           body=$(curl -sS --fail-with-body -m 30 -X POST "$URL/rest/v1/rpc/refresh_health" \
             -H "apikey: $KEY" -H "Authorization: Bearer $KEY" -H 'content-type: application/json' -d '{}') \

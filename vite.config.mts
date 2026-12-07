@@ -14,7 +14,7 @@ const nativeSpecs = {
   transform: (_code: string, id: string) => (/node_modules.*[\\/](fabric|specs)[\\/]Native\w*Module\.js$/.test(id) ? 'export default null;' : undefined),
 };
 // Pages serves the app under /app; build-pages.mjs sets the base. Dev runs at the root.
-const base = (process.env.EXPO_PUBLIC_BASE_URL ?? '').replace(/\/$/, '');
+const base = (process.env.PUBLIC_BASE_URL ?? '').replace(/\/$/, '');
 
 export default defineConfig(({ mode }) => ({
   base: `${base}/`,
@@ -38,10 +38,10 @@ export default defineConfig(({ mode }) => ({
   // The app reads its public client config from process.env, as React Native bundlers inline it.
   define: {
     __DEV__: JSON.stringify(mode !== 'production'),
-    'process.env.EXPO_PUBLIC_BASE_URL': JSON.stringify(base),
-    'process.env.EXPO_PUBLIC_SUPABASE_URL': JSON.stringify(process.env.EXPO_PUBLIC_SUPABASE_URL),
-    'process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY': JSON.stringify(process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY),
-    'process.env.EXPO_PUBLIC_CHAT_BRIDGE': JSON.stringify(process.env.EXPO_PUBLIC_CHAT_BRIDGE),
+    'process.env.PUBLIC_BASE_URL': JSON.stringify(base),
+    'process.env.PUBLIC_SUPABASE_URL': JSON.stringify(process.env.PUBLIC_SUPABASE_URL),
+    'process.env.PUBLIC_SUPABASE_PUBLISHABLE_KEY': JSON.stringify(process.env.PUBLIC_SUPABASE_PUBLISHABLE_KEY),
+    'process.env.PUBLIC_CHAT_BRIDGE': JSON.stringify(process.env.PUBLIC_CHAT_BRIDGE),
     global: 'globalThis',
   },
   server: { port: 8081, strictPort: true, host: true },

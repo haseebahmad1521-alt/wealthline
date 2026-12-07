@@ -13,8 +13,8 @@ const env = Object.fromEntries(
     .filter(Boolean)
     .map((m) => [m[1], m[2].replace(/^["']|["']$/g, '')]),
 );
-const url = env.EXPO_PUBLIC_SUPABASE_URL;
-const key = env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+const url = env.PUBLIC_SUPABASE_URL;
+const key = env.PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 const UA = { 'User-Agent': 'WealthlineBot/1.0 (+https://haseebahmad1521-alt.github.io/wealthline/)' };
 
 const wb = await fetch('https://api.worldbank.org/v2/country?format=json&per_page=400', { headers: UA }).then((r) => r.json());

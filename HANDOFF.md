@@ -33,7 +33,7 @@ cp .env.example .env   # fill in the two public Supabase values
 npm run web
 ```
 
-`.env` needs only `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. They ship in the browser bundle, so they are public client values; the same values are GitHub repository variables used by the Pages build. Never put a Supabase secret/service key, market-data key, or scheduler secret in `.env` or any `EXPO_PUBLIC_` variable.
+`.env` needs only `PUBLIC_SUPABASE_URL` and `PUBLIC_SUPABASE_PUBLISHABLE_KEY`. They ship in the browser bundle, so they are public client values; the same values are GitHub repository variables used by the Pages build. Never put a Supabase secret/service key, market-data key, or scheduler secret in `.env` or any `PUBLIC_` variable.
 
 Native: no Expo Go. Native work needs a development build (`npx expo run:ios|android`); report simulator and device checks separately from browser checks.
 

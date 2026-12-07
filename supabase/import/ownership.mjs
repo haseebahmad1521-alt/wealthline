@@ -80,8 +80,8 @@ function toListedShares(company, title, shares) {
   return /berkshire/i.test(company) && /class a/i.test(title) ? shares * 1500 : shares;
 }
 
-const url = process.env.EXPO_PUBLIC_SUPABASE_URL;
-const key = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+const url = process.env.PUBLIC_SUPABASE_URL;
+const key = process.env.PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 const rest = (path) => fetch(`${url}/rest/v1/${path}`, { headers: { apikey: key } }).then((r) => r.json());
 const links = await rest('person_companies?select=person_id,people(name,slug,main_source),companies(id,name,ticker,cik,quote_symbol)');
 const worth = new Map((await rest('person_summary?select=person_id,net_worth_usd')).map((p) => [p.person_id, Number(p.net_worth_usd)]));

@@ -21,7 +21,7 @@ const run = (cmd, args, env = {}) => {
 rmSync('dist', { recursive: true, force: true });
 rmSync('pages-dist', { recursive: true, force: true });
 
-run('npx', ['vite', 'build'], { EXPO_PUBLIC_BASE_URL: appBase });
+run('npx', ['vite', 'build'], { PUBLIC_BASE_URL: appBase });
 
 // Register the service worker (production only); Vite already prefixed the template's URLs with the app base.
 const sw = `<script>

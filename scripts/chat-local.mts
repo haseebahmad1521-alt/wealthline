@@ -6,7 +6,7 @@
 //   npm run chat:local -- --lan        # also reachable from a phone on the same Wi-Fi
 //   npm run chat:local -- --plan premium   # Premium plan (Sonnet)
 //
-// Then start the app with EXPO_PUBLIC_CHAT_BRIDGE=8787 (see .env.example). State (strikes, budget) lives in memory.
+// Then start the app with PUBLIC_CHAT_BRIDGE=8787 (see .env.example). State (strikes, budget) lives in memory.
 import { spawn } from 'node:child_process';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { mkdtempSync } from 'node:fs';
@@ -39,9 +39,9 @@ const args = process.argv.slice(2);
 const lan = args.includes('--lan');
 const plan: Plan = args[args.indexOf('--plan') + 1] === 'premium' ? 'premium' : 'pro';
 const PORT = 8787;
-const url = process.env.EXPO_PUBLIC_SUPABASE_URL;
-const key = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-if (!url || !key) throw new Error('Set EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY in .env.');
+const url = process.env.PUBLIC_SUPABASE_URL;
+const key = process.env.PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+if (!url || !key) throw new Error('Set PUBLIC_SUPABASE_URL and PUBLIC_SUPABASE_PUBLISHABLE_KEY in .env.');
 const db = createClient(url, key, { auth: { persistSession: false } });
 // An empty folder, so the CLI picks up no project instructions, hooks or memory.
 const cwd = mkdtempSync(join(tmpdir(), 'wealthline-chat-'));

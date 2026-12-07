@@ -2,8 +2,8 @@ import { createClient } from '@supabase/supabase-js';
 
 import { sessionStorage } from './session-storage';
 
-const url = process.env.EXPO_PUBLIC_SUPABASE_URL;
-const key = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+const url = process.env.PUBLIC_SUPABASE_URL;
+const key = process.env.PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 
 // null when unconfigured so the app renders an honest "not connected" state instead of crashing.
 export const supabase = url && key

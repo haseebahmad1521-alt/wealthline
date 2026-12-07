@@ -17,8 +17,8 @@ const env = Object.fromEntries(
     .filter(Boolean)
     .map((m) => [m[1], m[2].replace(/^["']|["']$/g, '')]),
 );
-const key = env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-const sb = (path) => fetch(`${env.EXPO_PUBLIC_SUPABASE_URL}/rest/v1/${path}`, { headers: { apikey: key, Authorization: `Bearer ${key}` } }).then((r) => r.json());
+const key = env.PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+const sb = (path) => fetch(`${env.PUBLIC_SUPABASE_URL}/rest/v1/${path}`, { headers: { apikey: key, Authorization: `Bearer ${key}` } }).then((r) => r.json());
 
 const WINDOW = 156;
 const listed = await sb('companies?select=id,ticker,quote_symbol&is_private=eq.false&ticker=not.is.null');
