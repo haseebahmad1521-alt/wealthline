@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Seven more people get a credited free photo: Prince Alwaleed bin Talal, Dan Gilbert, John Fredriksen, Alex Karp, Li Shufu (Eric Li), Bill Ackman and Jim Ratcliffe.
 - Profiles: the places card shows a realistic Earth instead of the old wireframe globe.
 - Projects: the rocket no longer sits on top of a caption, its smoke stops the moment you leave the page, passing clouds fly along its angle, and the podium pillars stand like the Rankings ones and fade away as you scroll on.
 - The podium pillars stay on screen to the bottom of the page and, close to Earth, take its light: over the night side they sink into the dark haze instead of shining.
