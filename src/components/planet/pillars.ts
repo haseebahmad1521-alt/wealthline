@@ -222,9 +222,9 @@ void main() {`)
     const envIntensity = ENV * (1 - near * (1 - day) * (1 - NIGHT_ENV));
     const lag = Math.min(scroll * LAG, vp.h * MAX_LAG);
     meshes.forEach((mesh, i) => {
-      // A tab that isn't showing keeps its layout but is visibility: hidden.
+      // A tab that isn't showing keeps its layout; the leaving one stays visible while it fades, but is aria-hidden at once.
       const el = show > 0.01 ? els[i] : null;
-      const r = el && getComputedStyle(el).visibility !== 'hidden' ? el.getBoundingClientRect() : undefined;
+      const r = el && !el.closest('[aria-hidden="true"]') && getComputedStyle(el).visibility !== 'hidden' ? el.getBoundingClientRect() : undefined;
       if (!r || r.width < 1 || r.top > vp.h * 2) {
         mesh.visible = labels[i].visible = false;
         return;

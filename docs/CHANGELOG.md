@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Switching between Rankings and Projects no longer flashes both podiums' pillars at once.
 - Seven more people get a credited free photo: Prince Alwaleed bin Talal, Dan Gilbert, John Fredriksen, Alex Karp, Li Shufu (Eric Li), Bill Ackman and Jim Ratcliffe.
 - Profiles: the places card shows a realistic Earth instead of the old wireframe globe.
 - Projects: the rocket no longer sits on top of a caption, its smoke stops the moment you leave the page, passing clouds fly along its angle, and the podium pillars stand like the Rankings ones and fade away as you scroll on.
