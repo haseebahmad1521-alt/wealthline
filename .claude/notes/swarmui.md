@@ -1,4 +1,4 @@
-# SwarmUI + MOSS-Image Edit on E:\ (read when working on AI portraits)
+﻿# SwarmUI + MOSS-Image Edit on E:\ (read when working on AI portraits)
 
 Installed Dec 7 (owner asked, after the copyright/likeness caveats). Nothing generated yet: the first run waits for the owner's go.
 
@@ -13,16 +13,16 @@ Installed Dec 7 (owner asked, after the copyright/likeness caveats). Nothing gen
 - Models (Comfy-Org/MOSS-Image, Apache-2.0):
   Models/diffusion_models/MOSS/moss_image_sft_int8_convrot.safetensors (5.4 GB, size matches; Swarm sees it as "MOSS Image"),
   Models/Lora/MOSS/moss_image_edit_lora_rank_64_bf16.safetensors (297 MB; Swarm shows no class for it),
-  Models/VAE/Flux/flux2-vae.safetensors (from Comfy-Org/flux2-dev; Swarm's expected sha256 d64f3a68…c4b5),
+  Models/VAE/Flux/flux2-vae.safetensors (from Comfy-Org/flux2-dev; Swarm's expected sha256 d64f3a68â€¦c4b5),
   Models/text_encoders/qwen3.5_9b_int8_convrot.safetensors (9.7 GB; was still downloading at the handover; Swarm's
-  expected sha256 32e37874…025a). Check both with sha256sum; if the download broke, rerun curl with `-C -`.
+  expected sha256 32e37874â€¦025a). Check both with sha256sum; if the download broke, rerun curl with `-C -`.
 - "MOSS-Image Edit" is not an official checkpoint: it is the community LoRA chinoll/Moss-Image-Edit (no license stated
   on its card), repackaged by Comfy-Org. Up to 4 reference images.
 - Swarm's Generate tab does NOT use it (its docs: MOSS has no native editing). Use Swarm's Comfy Workflow tab with
   E:\TOOLS\SwarmUI\workflows\moss-image-edit.json (Comfy's official template, file names changed to ours). Its core node
   is TextEncodeMOSSImageEdit (comfy_extras/nodes_moss_image.py) with Autogrow image inputs and the VAE for reference latents.
 - VRAM 16 GB: model int8 5.4 GB + text encoder int8 9.7 GB; Comfy offloads the encoder after encoding. Not run yet.
-- Dec 7: text encoder finished, both sha256 sums match Swarm's (32e37874…025a, d64f3a68…c4b5).
+- Dec 7: text encoder finished, both sha256 sums match Swarm's (32e37874â€¦025a, d64f3a68â€¦c4b5).
 - Pubbi studio: E:\TOOLS\SwarmUI\pubbi-studio\studio.mjs talks to ComfyUI directly (POST :7821/prompt, upload refs,
   poll /history, fetch /view). The STUDIO prompt (charcoal-blue painted backdrop, soft key left, warm rim right, 85 mm,
   head and shoulders, 1024x1024) and NEG live there; per person: slug, seed, refs (crops), wear (clothes unlike the refs).
@@ -55,8 +55,8 @@ Installed Dec 7 (owner asked, after the copyright/likeness caveats). Nothing gen
 - Depth test: never finished (stuck swapping on a full GPU); cancelled Dec 7 for Qwen. test-depth/ is empty.
 - Qwen-Image-Edit-2511 (Dec 7): repo is now Comfy-Org/Qwen-Image-Edit (old _ComfyUI name redirects; use curl -L).
   Downloading to Models/diffusion_models/Qwen/qwen_image_edit_2511_fp8mixed.safetensors (20.53 GB, bigger than VRAM,
-  Comfy offloads), Models/text_encoders/qwen_2.5_vl_7b_fp8_scaled.safetensors (9.38 GB; Swarm sha256 cb5636d8…c0b4),
-  Models/VAE/QwenImage/qwen_image_vae.safetensors (done, 253806246 B; sha256 a70580f0…3d1f),
+  Comfy offloads), Models/text_encoders/qwen_2.5_vl_7b_fp8_scaled.safetensors (9.38 GB; Swarm sha256 cb5636d8â€¦c0b4),
+  Models/VAE/QwenImage/qwen_image_vae.safetensors (done, 253806246 B; sha256 a70580f0â€¦3d1f),
   Models/Lora/Qwen/Qwen-Image-Edit-2511-Lightning-8steps-V1.0-bf16.safetensors (done, 849608296 B; Apache-2.0).
   The background curl dies with the session: resume each with `curl -sSL -C - -o <file> <url>` (urls in TASKS 000a).
 - pubbi-studio/qwen-studio.mjs (written, not run yet): picture 1(-2) = person refs, last picture = the studio template
@@ -64,19 +64,19 @@ Installed Dec 7 (owner asked, after the copyright/likeness caveats). Nothing gen
   simple, shift 3. Run `node qwen-studio.mjs test-people.json test-qwen`, then a review sheet: ref | MOSS edit | Qwen.
 - FLUX.2 klein 4B (owner asked Dec 7, Apache-2.0, ungated): downloading Models/diffusion_models/Flux2/flux-2-klein-4b-fp8.safetensors
   (4070624520 B, from black-forest-labs/FLUX.2-klein-4b-fp8) and Models/text_encoders/qwen_3_4b.safetensors (from
-  Comfy-Org/z_image_turbo split_files/text_encoders/qwen_3_4b_fp8_mixed.safetensors; Swarm sha256 72450b19…8f15).
+  Comfy-Org/z_image_turbo split_files/text_encoders/qwen_3_4b_fp8_mixed.safetensors; Swarm sha256 72450b19â€¦8f15).
   Uses the Flux 2 VAE already there. Both Qwen and klein curls were running at the handover (they die with the
   session): resume with `curl -sSL -C - -o <file> <url>`. pubbi-studio/klein-studio.mjs written (Comfy klein edit
   template wiring: ReferenceLatent chain on prompt and ConditioningZeroOut, CFGGuider 1, Flux2Scheduler 8 steps), not run.
   Run `node klein-studio.mjs test-people.json test-klein`, then one review sheet: ref | MOSS edit | Qwen | klein.
 - KLEIN RESULTS Dec 7 (shown to the owner): klein 4B downloaded and verified (model 4070624520 B; text encoder sha256
-  72450b19…8f15 matches). klein-studio.mjs runs 25-40 s per image. With a template that has a face, klein copies that
+  72450b19â€¦8f15 matches). klein-studio.mjs runs 25-40 s per image. With a template that has a face, klein copies that
   face for everyone (test-klein). With ref/studio-template-noface.png (head blanked grey) + prompt "the grey blur is a
   placeholder" (test-klein2): identical pose/framing/backdrop for all, new clothes, faces redrawn; Yanai reads as him,
   Graves plausible, Clark only partly. Best approach so far. Next ideas: second ref per person, seeds to pick from.
   test-klein2/review.jpg column labels are wrong (middle = face template, right = blanked template).
 - Qwen-Image-Edit-2511: all downloads finished (model 20533762817 B, encoder 9384670680 B, VAE, Lightning LoRA);
-  sha256 of the VAE/encoder not checked yet (Swarm: VAE a70580f0…3d1f, encoder cb5636d8…c0b4). qwen-studio.mjs not run;
+  sha256 of the VAE/encoder not checked yet (Swarm: VAE a70580f0â€¦3d1f, encoder cb5636d8â€¦c0b4). qwen-studio.mjs not run;
   run it with TEMPLATE=ref/studio-template-noface.png. Both scripts write model names via String.raw: check for a
   form-feed (^L in `cat -A`) after any python/bash edit of these files.
 - Owner, Dec 7, on test-klein2: the face-blanked klein result is "very good, a very good start"; keep those settings.
@@ -221,3 +221,9 @@ SWAPPED PHOTO = BAD LIKENESS: a worse reference (Find another photo) is the firs
 - Settings moved to a wide dialog (cog) with model, seed (empty = random; fixed seed wins in batch variant()), MiniMax size/steps, boost denoise/weight/steps (presets fill them); log is a dialog (icon); header is one row. Seed shown under each picture, click = use it.
 - comfy() remembers the last ComfyUI port and waits up to 30 s for it: with a 1 s probe, MiniMax model loading made every studio job fail as "ComfyUI is not running" (Dec 8).
 - Boost (FLUX.1 PuLID) is skipped when Settings model is minimax: owner found it made MiniMax faces less like the person (Dec 8). Fighters never had the boost; on minimax they run MiniMax at mmSize.
+- MINIMAX FIGHTER STYLE (owner, Dec 8, LIVE): fighter() picks its look line by model: klein keeps the realism push (it slides toward cartoon on its own); minimax gets "stylised fighting-game key art: bold black ink outlines, soft cel shading, saturated colours ... clearly a drawing", because MiniMax obeyed the realism text literally and made a photo (Walton). Musk seed 42 at 1024: E:/TOOLS/scratch/minimax/fighter/sheet.jpg (left old, right new), ~80 s each; test t.mjs [seed]; backup studio-lib.before-mmfighter.mjs. Server restarted idle.
+- MINIMAX FIGHTER SEMI-REAL (owner, Dec 8, LIVE, replaces the cel line above): owner's reference = a klein Musk fighter (semi-realistic painting, thin soft brown contours, blended shading, glossy highlights, muted colours). MiniMax look line now describes that. Musk seed 42: E:/TOOLS/scratch/minimax/fighter/sheet2.jpg (reference | cel | now): close; still darker and moodier, top pure black not charcoal, fewer visible contour lines. Cel version kept as E:/TOOLS/scratch/minimax/studio-lib.cel.mjs; test t2.mjs <label> [seed]. Server restarted idle.
+- FIGHTER STYLES (owner, Dec 8, LIVE): studio-lib FIGHTER_STYLES (Painted = default, Painted anime, Anime, Arcane look, Borderlands look, Marvel comic, DC comic, Stylised 3D); p.fstyle = a name or the owner's own words; empty = klein realism / MiniMax Painted. Page: Fighter style field above the fighter column (input + arrow-only select + link/unlink sync toggle; sync state in localStorage 'fstyleSync'); POST /api/prompt {slug, fstyle, all}. Owner had sync on with Borderlands for all 184 when tested: a test with sync on overwrites everyone, so check the toggle first. Sheets: scratch/minimax/fighter sheet3/4.jpg, bright.jpg.
+- MiniMax fighter time: ~85-100 s is MiniMax itself (12.5 GB model + 15.7 GB Qwen3-VL 32B encoder do not both fit the 16 GB GPU and swap every job); mask 2 s, outline.py ~0. outline.py now skipped on minimax (its thick line reddened faces and eyes).
+- Painted lighting pushed to high-key (try 2 in bright.jpg); studio portrait prompt: softbox key front-left + fill + rim light from behind right (checked: scratch/minimax/light.jpg).
+- PAGE (Dec 8): notices are toasts bottom right (#toasts popover, check/alert icon); one custom tooltip (#tip popover) replaces every title and labels icon-only buttons, found via elementFromPoint so disabled buttons work; AI-likeness line sits under Re-generate all. Backups: scratch/minimax/*.before-*.
