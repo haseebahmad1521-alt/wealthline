@@ -13,6 +13,17 @@ const nativeSpecs = {
   name: 'native-specs',
   transform: (_code: string, id: string) => (/node_modules.*[\\/](fabric|specs)[\\/]Native\w*Module\.js$/.test(id) ? 'export default null;' : undefined),
 };
+// Vite's banner splits the port with colour codes, so tools reading the output find no address; add one plain line.
+const plainAddress = {
+  name: 'plain-address',
+  configureServer(server: import('vite').ViteDevServer) {
+    const print = server.printUrls;
+    server.printUrls = () => {
+      print();
+      for (const url of server.resolvedUrls?.local ?? []) console.log(`Local: ${url}`);
+    };
+  },
+};
 // Pages serves the app under /app; build-pages.mjs sets the base. Dev runs at the root.
 const base = (process.env.PUBLIC_BASE_URL ?? '').replace(/\/$/, '');
 
@@ -24,6 +35,7 @@ export default defineConfig(({ mode }) => ({
     uniwind({ cssEntryFile: './src/global.css', dtsFile: './uniwind-types.d.ts' }),
     react(),
     babel({ presets: [reactCompilerPreset()] }),
+    plainAddress,
   ],
   resolve: {
     alias: {
