@@ -1,7 +1,7 @@
 // iOS/Android planet, first step of the native port (TASKS 0a): Earth with real day and night on a WebGPU canvas
 // (react-native-webgpu + three.js's WebGPURenderer), the camera hanging where the web scene puts it for the page in
 // view. Same rules as the web scene: the sun direction is real (from the clock), the motion is presentation.
-// Not ported yet: ocean glint, World/visit camera moves, pillars, rocket.
+// Not ported yet: World's country fills and World/visit camera moves (step d), pillars, rocket.
 import { useEffect, useState } from 'react';
 import { AccessibilityInfo, Image, Platform, StyleSheet, View } from 'react-native';
 import { Canvas, useCanvasRef } from 'react-native-webgpu';
@@ -85,15 +85,18 @@ export function PlanetScene() {
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(FOV, canvas.clientWidth / canvas.clientHeight, 0.01, 400);
 
-    const [day, night, milkyWay] = await Promise.all([
+    const [day, night, milkyWay, ocean] = await Promise.all([
       loadTexture(require('../../../public/planet/day-2k.jpg')),
       loadTexture(require('../../../public/planet/night-2k.jpg')),
       loadTexture(require('../../../public/planet/milkyway-2k.jpg')),
+      // Baked by scripts/build-globe-photos.mjs; the web scene draws the same mask at runtime.
+      loadTexture(require('../../../public/planet/ocean-2k.png')),
     ]);
+    ocean.colorSpace = THREE.NoColorSpace;
     let sun = sunVector(Date.now());
     const sunDir = uniform(sun.vec.clone());
 
-    // earthFragment from planet-shaders.ts without the ocean glint and World's fills (both need canvas-drawn maps).
+    // earthFragment from planet-shaders.ts without World's fills (native World comes with step d).
     const N = normalWorld;
     const V = normalize(cameraPosition.sub(positionWorld));
     const ndl = dot(N, sunDir);
@@ -105,6 +108,9 @@ export function PlanetScene() {
     const l = dot(lights, vec3(0.2126, 0.7152, 0.0722));
     const city = vec3(1.0, 0.7, 0.36).mul(pow(l, 1.35)).mul(2.4).mul(smoothstep(-0.5, -0.04, ndl).mul(0.28).add(0.72));
     let col = mix(floorCol.add(city), lit, dayW);
+    // Sun glint on open water.
+    const H = normalize(sunDir.add(V));
+    col = col.add(vec3(1.0, 0.91, 0.76).mul(pow(max(dot(N, H), 0), 90)).mul(texture(ocean).r).mul(smoothstep(0, 0.25, ndl)).mul(0.85));
     col = col.add(vec3(1.0, 0.4, 0.14).mul(exp(ndl.div(0.06).pow(2).negate())).mul(0.12).mul(dayC));
     const mu = max(dot(N, V), 0);
     col = col.mul(exp(vec3(0.018, 0.042, 0.095).negate().div(mu.add(0.12))));

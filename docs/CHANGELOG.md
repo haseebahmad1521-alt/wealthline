@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- iPhone and Android: the sun now glints on the oceans of the planet behind the app.
 - Switching between Rankings and Projects no longer flashes both podiums' pillars at once.
 - Seven more people get a credited free photo: Prince Alwaleed bin Talal, Dan Gilbert, John Fredriksen, Alex Karp, Li Shufu (Eric Li), Bill Ackman and Jim Ratcliffe.
 - Profiles: the places card shows a realistic Earth instead of the old wireframe globe.

@@ -1,6 +1,8 @@
 // Pre-renders the small photographic globes (profile places card): the planet's day texture in the same orthographic
 // projection as src/components/globe.tsx, one image per centre on a coarse grid, rendered in headless Edge (canvas, no
 // extra dependencies). Writes public/planet/globe/<lat>_<lng>.webp, src/components/globe-photos.ts (native requires) and globe-photos.web.ts (URLs).
+// Also bakes public/planet/ocean-2k.png, the ocean mask the native Earth shader reads for its sun glint (the web scene
+// draws the same mask at runtime: oceanMask() in planet-scene.web.tsx).
 // Usage: node scripts/build-globe-photos.mjs  (Windows; set EDGE to another Chromium if needed)
 import { spawn } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -78,6 +80,21 @@ console.log(
   return 'texture ' + c.width + 'x' + c.height;
 })()`),
 );
+
+// Ocean = white, land = black, from the same Natural Earth 1:110m countries as src/lib/geo.ts.
+const lib = (f) => readFileSync(`node_modules/${f}`, 'utf8');
+await ev(lib('d3-array/dist/d3-array.min.js') + lib('d3-geo/dist/d3-geo.min.js') + lib('topojson-client/dist/topojson-client.min.js') + ';0');
+const atlas = readFileSync('node_modules/world-atlas/countries-110m.json', 'utf8');
+const mask = await ev(`(() => {
+  const t = ${atlas};
+  const c = document.createElement('canvas'); c.width = 2048; c.height = 1024;
+  const g = c.getContext('2d');
+  g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+  const path = d3.geoPath(d3.geoEquirectangular().fitSize([c.width, c.height], { type: 'Sphere' }), g);
+  g.fillStyle = '#000'; g.beginPath(); path(topojson.feature(t, t.objects.countries)); g.fill();
+  return c.toDataURL('image/png').split(',')[1];
+})()`);
+writeFileSync('public/planet/ocean-2k.png', Buffer.from(mask, 'base64'));
 
 const names = [];
 for (const lat of LATS)
